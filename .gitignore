@@ -73,3 +73,6 @@ private_key.pem
 # Docker
 .docker/
 volumes/
+
+
+prompts/
