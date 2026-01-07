@@ -6,8 +6,6 @@
 ## Project Information
 
 **Academic Year:** 2025-2026
-**Student Name:** Raman
-**Email:** ramantaklya9@gmail.com
 **Degree:** Final Year Project
 **Department:** Computer Science & Engineering
 
@@ -784,9 +782,9 @@ This project showcases:
 
 I hereby declare that the project titled **"IntelliCam AI: Intelligent Surveillance System with Conversational Analytics"** is my original work, and the system has been designed and implemented by me under the guidance of my project supervisor.
 
-**Student Name:** Raman
-**Roll Number:** [Your Roll Number]
-**Date:** January 6, 2026
+**Student Name:** [Student Name]
+**Roll Number:** [Roll Number]
+**Date:** January 2026
 **Signature:** ___________________
 
 ---
@@ -811,12 +809,11 @@ I hereby declare that the project titled **"IntelliCam AI: Intelligent Surveilla
 
 ## Contact Information
 
-**For Technical Queries:**
-Email: ramantaklya9@gmail.com
-GitHub: [Your GitHub Repository]
-
 **Project Repository:**
-https://github.com/[your-username]/intellicam-ai
+https://github.com/ramanyadav9/IntelliCam-AI
+
+**For Issues & Discussions:**
+GitHub Issues: https://github.com/ramanyadav9/IntelliCam-AI/issues
 
 **Live Demo:**
 [URL will be updated after deployment]
@@ -830,5 +827,5 @@ https://github.com/[your-username]/intellicam-ai
 *This synopsis is a living document and will be updated as the project evolves.*
 
 **Version:** 1.0
-**Last Updated:** January 6, 2026
+**Last Updated:** January 2026
 **Status:** Draft / Under Review / Approved

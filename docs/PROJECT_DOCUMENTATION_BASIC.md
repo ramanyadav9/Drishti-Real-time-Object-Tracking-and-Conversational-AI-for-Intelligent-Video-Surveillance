@@ -2,8 +2,7 @@
 ## Final Year Project Documentation
 
 **Version:** 1.0 (Basic Implementation)
-**Date:** January 6, 2026
-**Author:** Raman
+**Date:** January 2026
 **Project Type:** AI + Computer Vision + Real-time Surveillance
 
 ---

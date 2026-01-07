@@ -347,12 +347,11 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 👨‍💻 Author
 
-**Raman**
-- Email: ramantaklya9@gmail.com
+**Project Team**
 - GitHub: [@ramanyadav9](https://github.com/ramanyadav9)
 
 **Project Supervisor**: [Supervisor Name]
-**Institution**: [Your Institution Name]
+**Institution**: [University/College Name]
 
 ---
 
@@ -371,7 +370,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 - **Issues**: [GitHub Issues](https://github.com/ramanyadav9/IntelliCam-AI/issues)
 - **Discussions**: [GitHub Discussions](https://github.com/ramanyadav9/IntelliCam-AI/discussions)
-- **Email**: ramantaklya9@gmail.com
 
 ---
 
@@ -413,7 +411,7 @@ This is an academic project developed for educational purposes. The system is de
 
 ### ⭐ Star this repository if you find it helpful!
 
-**Built with ❤️ by Raman**
+**Built with ❤️ for Open Source**
 
 [Report Bug](https://github.com/ramanyadav9/IntelliCam-AI/issues) · [Request Feature](https://github.com/ramanyadav9/IntelliCam-AI/issues) · [Documentation](./docs/)
 
