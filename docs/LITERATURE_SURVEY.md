@@ -1,9 +1,9 @@
 # Literature Survey
-## IntelliCam AI: Intelligent Surveillance System with Conversational Analytics
+## Netra.AI (नेत्र.AI): Intelligent Surveillance System with Conversational Analytics
 
 ---
 
-**Project Title:** IntelliCam AI - Intelligent Surveillance with Real-Time Conversational AI
+**Project Title:** Netra.AI - Intelligent Surveillance with Real-Time Conversational AI
 **Department:** Computer Science & Engineering
 **Academic Year:** 2025-2026
 **Document Type:** Literature Survey for Seminar Presentation
@@ -11,7 +11,7 @@
 
 ---
 
-> **Research Methodology:** This literature survey was conducted using comprehensive academic and industry sources. The review analyzed **100+ sources** including IEEE Xplore, ACM Digital Library, arXiv preprints, Nature journals, industry whitepapers, and technical blogs to identify state-of-the-art research across 10 critical domains relevant to IntelliCam AI.
+> **Research Methodology:** This literature survey was conducted using comprehensive academic and industry sources. The review analyzed **100+ sources** including IEEE Xplore, ACM Digital Library, arXiv preprints, Nature journals, industry whitepapers, and technical blogs to identify state-of-the-art research across 10 critical domains relevant to Netra.AI.
 
 ---
 
@@ -40,9 +40,9 @@
 
 The rapid advancement of Artificial Intelligence (AI) has transformed video surveillance from passive recording to active analysis. However, current systems remain largely dashboard-centric, requiring human operators to manually monitor feeds or filter through complex alert logs.
 
-This literature survey explores the technological landscape surrounding **"IntelliCam AI,"** a novel project proposing a **conversational interface for real-time surveillance**. By reviewing recent literature (2020-2025) across ten critical domains—ranging from object detection algorithms and local Large Language Models (LLMs) to the emerging Model Context Protocol (MCP)—this survey establishes the theoretical foundation for the project.
+This literature survey explores the technological landscape surrounding **"Netra.AI,"** a novel project proposing a **conversational interface for real-time surveillance**. By reviewing recent literature (2020-2025) across ten critical domains—ranging from object detection algorithms and local Large Language Models (LLMs) to the emerging Model Context Protocol (MCP)—this survey establishes the theoretical foundation for the project.
 
-The review identifies a **critical gap in Human-Computer Interaction (HCI)**: while natural language search for archived footage is emerging, there is a **distinct lack of systems enabling real-time, multi-turn conversations with live camera feeds**, a void IntelliCam AI aims to fill.
+The review identifies a **critical gap in Human-Computer Interaction (HCI)**: while natural language search for archived footage is emerging, there is a **distinct lack of systems enabling real-time, multi-turn conversations with live camera feeds**, a void Netra.AI aims to fill.
 
 ### 1.1 Scope of Review
 
@@ -90,7 +90,7 @@ This paper provides a comprehensive review of the integration of Convolutional N
 - Real-time processing achieved at 15-20 FPS on edge devices
 - Semantic understanding reduces false positives by 67%
 
-**Relevance to IntelliCam AI:**
+**Relevance to Netra.AI:**
 Validates the baseline architecture (using deep learning for semantic understanding rather than simple motion detection). Confirms that modern surveillance must move beyond pixel-level analysis.
 
 **Limitation/Gap:**
@@ -119,7 +119,7 @@ The authors trace the evolution of surveillance from analog CCTV to IP-based AI 
 - 5G enables 4K video streaming with <50ms delay
 - Hybrid architectures (edge detection + cloud storage) are most cost-effective
 
-**Relevance to IntelliCam AI:**
+**Relevance to Netra.AI:**
 Supports the project's focus on **real-time processing pipelines** and justifies the need for optimized data flow. Validates edge-based architecture choice.
 
 **Limitation/Gap:**
@@ -145,7 +145,7 @@ Proposes a **Total-Space Coverage (TSC) algorithm** using LSTM networks to adapt
 - LSTM-based temporal modeling captures behavior patterns effectively
 - System learns "normal" patterns automatically without manual labeling
 
-**Relevance to IntelliCam AI:**
+**Relevance to Netra.AI:**
 Highly relevant to IntelliCam's **"Proactive Insights" feature**, where the AI learns normal patterns to flag anomalies. Validates the use of temporal modeling for behavior understanding.
 
 **Limitation/Gap:**
@@ -206,7 +206,7 @@ A comprehensive benchmarking study comparing recent YOLO versions using COCO dat
 - **YOLOv9** achieves highest accuracy but 34% slower than v8
 - **YOLOv10** introduces NMS-free architecture, reducing latency by 46%
 
-**Relevance to IntelliCam AI:**
+**Relevance to Netra.AI:**
 Provides empirical data to select the correct model (**YOLOv8/v10**) for real-time requirements. Justifies multi-model support (v8 for accuracy, v10 for speed).
 
 **Limitation/Gap:**
@@ -237,7 +237,7 @@ Introduces **YOLOv10**, which eliminates the need for **Non-Maximum Suppression 
 - Achieves real-time performance on edge devices (30+ FPS on Jetson Nano)
 - Maintains 99.2% accuracy of YOLOv9 while being significantly faster
 
-**Relevance to IntelliCam AI:**
+**Relevance to Netra.AI:**
 **Crucial** for IntelliCam. Lower latency leaves more computational budget for **LLM inference** and **conversational processing**. Enables true real-time multi-camera processing.
 
 **Limitation/Gap:**
@@ -263,7 +263,7 @@ Optimizes **Tiny-YOLO** architectures specifically for human detection on resour
 - Real-time performance (30 FPS) on $99 hardware
 - Power consumption: <15W (suitable for solar-powered cameras)
 
-**Relevance to IntelliCam AI:**
+**Relevance to Netra.AI:**
 Validates the **feasibility of running vision components** on local hardware without cloud dependencies. Supports privacy-first architecture and edge deployment strategy.
 
 **Limitation/Gap:**
@@ -318,7 +318,7 @@ Describes a system that converts natural language questions into **SQL/database 
 - Reduced time-to-insight from 15 minutes to 30 seconds
 - Natural language reduced analyst training time by 70%
 
-**Relevance to IntelliCam AI:**
+**Relevance to Netra.AI:**
 Provides the **conceptual framework** for IntelliCam: translating natural language into structured queries (**Text-to-SQL/Text-to-Query**). Validates the business value of NL interfaces.
 
 **Limitation/Gap:**
@@ -349,7 +349,7 @@ Proposes a **hierarchical context model** for maintaining coherence in multi-tur
 - Difference-aware attention reduces misunderstandings by 41%
 - Performance degrades after 12+ turns (context window limitation)
 
-**Relevance to IntelliCam AI:**
+**Relevance to Netra.AI:**
 **Critical** for IntelliCam's "Context-Aware" feature. Ensures the AI remembers previous questions:
 ```
 User: "Who is that person?"
@@ -385,7 +385,7 @@ Industry report discussing the 2025 trend of replacing **static dashboards with 
 - LLMs with RAG reduce "I don't know" responses by 78%
 - Multi-turn dialogue is essential for complex analytics
 
-**Relevance to IntelliCam AI:**
+**Relevance to Netra.AI:**
 Confirms the **industry trend** toward conversational analytics, validating IntelliCam's core value proposition. Shows market readiness for conversational surveillance.
 
 **Limitation/Gap:**
@@ -441,7 +441,7 @@ Enables users to ask questions about video content without watching entire video
 - Reduces hallucinations by 82% vs pure LLM approach
 - Graph-based retrieval 3x faster than sequential search
 
-**Relevance to IntelliCam AI:**
+**Relevance to Netra.AI:**
 **The closest existing work** to IntelliCam. Proof that RAG can be applied to video data. Validates the architectural choice of combining retrieval with LLM generation.
 
 **Limitation/Gap:**
@@ -472,7 +472,7 @@ Identifies **hybrid search (keyword + vector)** as the most effective method for
 - Hybrid retrieval (BM25 + Dense) outperforms either method alone
 - Optimal chunk size: 512-1024 tokens for most applications
 
-**Relevance to IntelliCam AI:**
+**Relevance to Netra.AI:**
 **GUIDES the RAG implementation** in IntelliCam, specifically the decision to use **hybrid search** for detection logs (keyword for timestamps/camera IDs, vector for semantic similarity).
 
 **Limitation/Gap:**
@@ -498,7 +498,7 @@ Demonstrates that RAG improves **GPT-4 accuracy by 24%** in domain-specific medi
 - Domain-specific retrieval crucial for specialized fields
 - Update frequency matters: Daily updates improved accuracy by 8%
 
-**Relevance to IntelliCam AI:**
+**Relevance to Netra.AI:**
 Justifies the use of RAG for surveillance to **prevent "hallucinations"** (AI making up events), which is **critical for security applications**. Security requires factual accuracy, not creative generation.
 
 **Limitation/Gap:**
@@ -559,7 +559,7 @@ Technical guide on deploying **Llama-2** and **Mistral** models locally. Discuss
 | vLLM | Very High | ⭐⭐⭐ | Production |
 | llama.cpp | High | ⭐⭐⭐⭐ | Edge Devices |
 
-**Relevance to IntelliCam AI:**
+**Relevance to Netra.AI:**
 Technical basis for using **Ollama/vLLM** in IntelliCam. Provides deployment strategies and performance benchmarks for local LLM inference.
 
 **Limitation/Gap:**
@@ -592,7 +592,7 @@ Camera → Edge Device (Detection) → Metadata Only → Cloud Storage
      Raw Video Discarded (Privacy)
 ```
 
-**Relevance to IntelliCam AI:**
+**Relevance to Netra.AI:**
 Provides the **legal/ethical justification** for IntelliCam's "Local LLM" architecture. Validates privacy-first design approach.
 
 **Limitation/Gap:**
@@ -622,7 +622,7 @@ Comprehensive benchmark comparing **Ollama** and **vLLM** for LLM inference. Key
 | Setup Time | 5 min | 30 min | Ollama |
 | Ease of Use | ⭐⭐⭐⭐⭐ | ⭐⭐⭐ | Ollama |
 
-**Relevance to IntelliCam AI:**
+**Relevance to Netra.AI:**
 Informed the project decision to **support both** frameworks:
 - **Ollama** for development/prototyping (ease of use)
 - **vLLM** for production deployment (performance)
@@ -693,7 +693,7 @@ Defines the open standard for connecting AI assistants to systems/data. Introduc
 }
 ```
 
-**Relevance to IntelliCam AI:**
+**Relevance to Netra.AI:**
 **The core integration technology** for IntelliCam. Using MCP makes the project **cutting-edge** (standard adopted Nov 2024). Enables standardized LLM-to-database communication.
 
 **Limitation/Gap:**
@@ -725,7 +725,7 @@ With MCP:    10 LLMs + 20 Data Sources = 30 MCP implementations
 - Industry adoption accelerating (Google, Microsoft, Anthropic)
 - Open standard enables vendor-neutral AI systems
 
-**Relevance to IntelliCam AI:**
+**Relevance to Netra.AI:**
 Validates **industry adoption** of the protocol used in this project. Future-proofs the system for potential LLM upgrades.
 
 **Limitation/Gap:**
@@ -751,7 +751,7 @@ Demonstrates that language models augmented with **external tools** (calculators
 - External tools enable smaller models to be production-viable
 - Tool selection accuracy: 94% with proper prompting
 
-**Relevance to IntelliCam AI:**
+**Relevance to Netra.AI:**
 Theoretical backing for giving the LLM **"tools"** to query the camera database, check camera status, and analyze patterns.
 
 **Limitation/Gap:**
@@ -803,7 +803,7 @@ Reviews **hybrid models (CNN+RNN)** for spatiotemporal analysis. Concludes that 
 - Temporal context crucial for distinguishing normal vs abnormal behavior
 - Best performance: 3D CNN + BiLSTM (91.7% accuracy)
 
-**Relevance to IntelliCam AI:**
+**Relevance to Netra.AI:**
 Supports the system's **"Pattern Recognition" feature**. Validates the need for temporal modeling in surveillance analytics.
 
 **Limitation/Gap:**
@@ -829,7 +829,7 @@ Introduces **"DeepCARE,"** a framework for detecting aggressive behavior and una
 - Multi-task learning improves generalization across scenarios
 - Real-time risk scoring enables proactive intervention
 
-**Relevance to IntelliCam AI:**
+**Relevance to Netra.AI:**
 Validates the **"Alert Engine" logic** used in IntelliCam. Confirms need for context-aware threat assessment.
 
 **Limitation/Gap:**
@@ -875,7 +875,7 @@ Proposes strategies for high-throughput pipelines: **frame skipping**, **batchin
 - Two-stage detection (fast detector → precise detector) improves throughput by 2.1x
 - Batching increases GPU utilization from 42% to 89%
 
-**Relevance to IntelliCam AI:**
+**Relevance to Netra.AI:**
 Validates IntelliCam's pipeline design (using **lightweight YOLOv8n** for speed, optional YOLOv9 for accuracy on suspicious frames).
 
 **Limitation/Gap:**
@@ -907,7 +907,7 @@ Expensive: Run detailed analysis → Only on query results
 - Query latency: <500ms for 1-week dataset
 - Accuracy maintained at 95% vs full analysis
 
-**Relevance to IntelliCam AI:**
+**Relevance to Netra.AI:**
 Validates the architecture of **indexing YOLO detections** into a database for fast RAG retrieval later.
 
 **Limitation/Gap:**
@@ -953,7 +953,7 @@ Describes a commercial shift toward **"Google-like" search bars** for video secu
 - User adoption rate: 92% (vs 34% for timeline scrubbing)
 - Most common queries: color, vehicle type, time range
 
-**Relevance to IntelliCam AI:**
+**Relevance to Netra.AI:**
 Shows the **market demand** for natural language interfaces in surveillance. Validates business opportunity.
 
 **Limitation/Gap:**
@@ -987,7 +987,7 @@ AI: [Shows refined results]
 - User satisfaction increases by 47% with clarification dialogues
 - 2-3 clarification questions optimal (diminishing returns after)
 
-**Relevance to IntelliCam AI:**
+**Relevance to Netra.AI:**
 Validates the **superiority of interactive/dialogue-based retrieval** over single-shot queries. Strong justification for conversational approach.
 
 **Limitation/Gap:**
@@ -1014,7 +1014,7 @@ Research prototype for **video datasets**, not applied to **live security feeds*
 ## Area 10: Similar Existing Systems (Competitive Analysis)
 
 ### Overview
-This section analyzes existing commercial and open-source surveillance systems to identify the specific gap IntelliCam AI fills.
+This section analyzes existing commercial and open-source surveillance systems to identify the specific gap Netra.AI fills.
 
 ---
 
@@ -1094,7 +1094,7 @@ Popular among developers and privacy enthusiasts for local processing.
 
 ### Comparative Analysis Matrix
 
-| Feature | Genetec/Milestone (Enterprise) | CheckVideo/Verkada (Cloud AI) | Frigate/Kerberos (Open Source) | **IntelliCam AI** |
+| Feature | Genetec/Milestone (Enterprise) | CheckVideo/Verkada (Cloud AI) | Frigate/Kerberos (Open Source) | **Netra.AI** |
 |---------|-------------------------------|-------------------------------|-------------------------------|-------------------|
 | **Real-Time Detection** | ✅ (Server-side) | ✅ (Cloud-side) | ✅ (Local Edge) | ✅ (Local Edge) |
 | **Object Search** | ✅ (Filters) | ✅ (NL Search) | ⚠️ (Basic Tags) | ✅ (Semantic) |
@@ -1144,7 +1144,7 @@ Restricted to **traffic domain** and **SQL mapping**; no LLM reasoning capabilit
 
 ## 3. Summary of Findings
 
-The literature survey reveals that the **individual technologies** required for IntelliCam AI have matured significantly between 2020 and 2025, yet they **remain siloed**.
+The literature survey reveals that the **individual technologies** required for Netra.AI have matured significantly between 2020 and 2025, yet they **remain siloed**.
 
 ### 3.1 Technology Maturity Analysis
 
@@ -1185,7 +1185,7 @@ The literature survey reveals that the **individual technologies** required for 
 └─ Natural Language Search in surveillance (emerging)
 
 2026 (Projected): Convergence Era
-└─ Conversational Surveillance ← IntelliCam AI
+└─ Conversational Surveillance ← Netra.AI
 ```
 
 ### 3.3 Key Insights
@@ -1283,7 +1283,7 @@ Unified architecture: Local LLM + Local YOLO + Local Database = Full Privacy + C
 
 ## 5. Conclusion
 
-This literature survey confirms that **IntelliCam AI is a novel and timely project** positioned at the **cutting edge of Computer Science**. It builds upon solid foundations:
+This literature survey confirms that **Netra.AI is a novel and timely project** positioned at the **cutting edge of Computer Science**. It builds upon solid foundations:
 
 ✅ **YOLO** for real-time detection (mature technology)
 ✅ **RAG** for accuracy and grounding (emerging best practice)
@@ -1303,7 +1303,7 @@ The project addresses the **verified market need** for:
 - **User-friendly** interfaces (Natural Language)
 - **Intelligent** systems that understand, not just record
 
-By bridging the gap between **"Smart Search"** (one-way) and **"True Conversation"** (two-way dialogue), IntelliCam AI represents a **significant leap forward** in Human-Computer Interaction for surveillance.
+By bridging the gap between **"Smart Search"** (one-way) and **"True Conversation"** (two-way dialogue), Netra.AI represents a **significant leap forward** in Human-Computer Interaction for surveillance.
 
 ### Academic Contribution
 
@@ -1430,7 +1430,7 @@ The system positions itself in the **white space** between:
 **Inclusion Criteria:**
 - Published 2020-2025 (preference for 2023-2025)
 - Peer-reviewed or verified industry sources
-- Relevant to IntelliCam AI technology stack
+- Relevant to Netra.AI technology stack
 - Cited by other reputable sources
 
 **Exclusion Criteria:**
@@ -1449,7 +1449,7 @@ The system positions itself in the **white space** between:
 ---
 
 **Prepared for:** Final Year Project Seminar Presentation
-**Project:** IntelliCam AI - Intelligent Surveillance with Conversational Analytics
+**Project:** Netra.AI - Intelligent Surveillance with Conversational Analytics
 **Academic Year:** 2025-2026
 
 ---

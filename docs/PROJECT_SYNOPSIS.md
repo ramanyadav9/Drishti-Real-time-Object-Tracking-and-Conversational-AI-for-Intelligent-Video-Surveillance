@@ -14,7 +14,7 @@
 ## 1. Project Title
 
 ### Primary Title:
-**"IntelliCam AI: Intelligent Surveillance System with Conversational Analytics"**
+**"Netra.AI (नेत्र.AI): Intelligent Surveillance System with Conversational Analytics"**
 
 ### Alternative Titles:
 1. **VisionMind AI** - Smart Surveillance with Natural Language Interface
@@ -85,7 +85,7 @@ Organizations need surveillance systems that are:
 
 ### System Overview
 
-**IntelliCam AI** is an advanced AI-powered surveillance platform that transforms passive cameras into **intelligent assistants** capable of understanding visual content and answering natural language queries about live or recorded footage.
+**Netra.AI** is an advanced AI-powered surveillance platform that transforms passive cameras into **intelligent assistants** capable of understanding visual content and answering natural language queries about live or recorded footage.
 
 ### Core Innovation: Real-Time Conversational Surveillance
 
@@ -96,7 +96,7 @@ Instead of:
 ❌ Each query requires starting from scratch
 ```
 
-With IntelliCam AI:
+With Netra.AI:
 ```
 ✅ User: "Show me all people carrying red backpacks today"
 ✅ AI: Returns exact timestamps with bounding boxes in 2 seconds
@@ -714,7 +714,7 @@ The project demonstrates **forward-thinking architecture**:
 
 ### Project Summary
 
-**IntelliCam AI** represents a paradigm shift in surveillance technology - from passive recording systems to **intelligent, conversational assistants**. By combining state-of-the-art AI detection (YOLO), advanced natural language processing (LLM + RAG), and innovative tool integration (MCP), this project delivers a system that doesn't just watch—it **understands, learns, and responds**.
+**Netra.AI** represents a paradigm shift in surveillance technology - from passive recording systems to **intelligent, conversational assistants**. By combining state-of-the-art AI detection (YOLO), advanced natural language processing (LLM + RAG), and innovative tool integration (MCP), this project delivers a system that doesn't just watch—it **understands, learns, and responds**.
 
 ### Academic Contribution
 
@@ -780,7 +780,7 @@ This project showcases:
 
 **Student Declaration:**
 
-I hereby declare that the project titled **"IntelliCam AI: Intelligent Surveillance System with Conversational Analytics"** is my original work, and the system has been designed and implemented by me under the guidance of my project supervisor.
+I hereby declare that the project titled **"Netra.AI (नेत्र.AI): Intelligent Surveillance System with Conversational Analytics"** is my original work, and the system has been designed and implemented by me under the guidance of my project supervisor.
 
 **Student Name:** [Student Name]
 **Roll Number:** [Roll Number]

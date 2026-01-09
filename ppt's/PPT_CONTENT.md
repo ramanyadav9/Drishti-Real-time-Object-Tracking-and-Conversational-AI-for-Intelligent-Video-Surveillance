@@ -1,11 +1,11 @@
-# IntelliCam AI - Seminar Presentation Content
+# Netra.AI (नेत्र.AI) - Seminar Presentation Content
 ## Intelligent Surveillance System with Conversational Analytics
 
 ---
 
 ## Slide 1: Title Slide
 
-**Title:** IntelliCam AI: Intelligent Surveillance with Real-Time Conversational AI
+**Title:** Netra.AI (नेत्र.AI): Intelligent Surveillance with Real-Time Conversational AI
 
 **Tagline:** Your Cameras Can Finally Answer Questions - Just Ask in Plain English
 
@@ -18,7 +18,7 @@
 
 ## Slide 2: Introduction
 
-### What is IntelliCam AI?
+### What is Netra.AI?
 
 - **Next-generation surveillance system** that combines AI object detection with conversational analytics
 - **Talk to your cameras** in natural language instead of watching dashboards
@@ -37,7 +37,7 @@
 
 ### Problem We're Solving
 
-Current surveillance systems can **detect** threats but cannot **explain** them. Security personnel are overwhelmed with dashboards and hours of footage. IntelliCam AI brings **conversational intelligence** to surveillance - just ask questions in plain English.
+Current surveillance systems can **detect** threats but cannot **explain** them. Security personnel are overwhelmed with dashboards and hours of footage. Netra.AI brings **conversational intelligence** to surveillance - just ask questions in plain English.
 
 ---
 
@@ -57,13 +57,13 @@ Current surveillance systems can **detect** threats but cannot **explain** them.
 - What if he could just **ask**: *"What triggered the alert?"*
 - And the system **instantly replied**: *"A person was detected near the back door at 2:03 AM. They approached from the east. Here's the video."*
 
-**That's IntelliCam AI.**
+**That's Netra.AI.**
 
 ---
 
 **What Makes It Different?**
 
-| Traditional Surveillance | IntelliCam AI |
+| Traditional Surveillance | Netra.AI |
 |-------------------------|---------------|
 | 👀 Watch 12 screens silently | 💬 Ask questions in plain English |
 | 🔍 Search through hours of footage | ⚡ Get instant answers |
@@ -96,7 +96,7 @@ Current surveillance systems can **detect** threats but cannot **explain** them.
 
 ---
 
-**Our Solution: IntelliCam AI**
+**Our Solution: Netra.AI**
 
 💡 **The World's First Conversational Surveillance System**
 
@@ -123,7 +123,7 @@ AI: "Found 4 people. Here's the timeline..."
 
 ### **OPTION 3: "Before vs After" Introduction**
 
-#### Slide 2C: Introduction - Before & After IntelliCam AI
+#### Slide 2C: Introduction - Before & After Netra.AI
 
 **Before: Traditional Surveillance** 😓
 
@@ -134,7 +134,7 @@ AI: "Found 4 people. Here's the timeline..."
   - Counting people one by one
   - Creating a report in Excel
 
-**After: IntelliCam AI** 😎
+**After: Netra.AI** 😎
 
 **Same Scenario:**
 - Manager asks the system directly: *"How many people entered over the weekend?"*
@@ -144,7 +144,7 @@ AI: "Found 4 people. Here's the timeline..."
 
 **The Transformation:**
 
-| Task | Before (Traditional) | After (IntelliCam AI) |
+| Task | Before (Traditional) | After (Netra.AI) |
 |------|---------------------|----------------------|
 | Search for red car | 30-45 min manual | 3 sec: "Show me red cars" |
 | Check who's at entrance NOW | Switch to camera, watch | Ask: "Who's at entrance?" |
@@ -159,11 +159,11 @@ From **hours of manual work** → **Instant conversational access**
 
 ### **OPTION 4: Feature-Focused Introduction**
 
-#### Slide 2D: Introduction - Meet IntelliCam AI
+#### Slide 2D: Introduction - Meet Netra.AI
 
 **What Is It?**
 
-IntelliCam AI is an **intelligent surveillance system** that lets you have **ChatGPT-style conversations** with your security cameras.
+Netra.AI is an **intelligent surveillance system** that lets you have **ChatGPT-style conversations** with your security cameras.
 
 ---
 
@@ -217,7 +217,7 @@ IntelliCam AI is an **intelligent surveillance system** that lets you have **Cha
 
 #### Slide 2E: Introduction - Technical Overview
 
-**Project:** IntelliCam AI - Conversational Surveillance System
+**Project:** Netra.AI - Conversational Surveillance System
 
 **Architecture:** Full-stack AI system combining Computer Vision + NLP + Edge Computing
 
@@ -230,7 +230,7 @@ IntelliCam AI is an **intelligent surveillance system** that lets you have **Cha
 Camera → Detection → Database → Dashboard → Human interprets
 ```
 
-**IntelliCam AI Pipeline:**
+**Netra.AI Pipeline:**
 ```
 Camera → Detection → Database → RAG → LLM → Conversational Interface
                                     ↓
@@ -278,13 +278,13 @@ Camera → Detection → Database → RAG → LLM → Conversational Interface
 
 ### **OPTION 6: Use Case-Driven Introduction**
 
-#### Slide 2F: Introduction - IntelliCam AI in Action
+#### Slide 2F: Introduction - Netra.AI in Action
 
 **Scenario 1: Retail Store Owner** 🏪
 
 **Question:** *"How can I understand customer traffic patterns?"*
 
-**With IntelliCam AI:**
+**With Netra.AI:**
 - "How many customers visited today?" → *"247 customers. Peak: 2-4 PM"*
 - "Show me the busiest hour" → [Displays 3 PM timeline with 45 people]
 - "How does this compare to yesterday?" → *"18% increase from yesterday's 209"*
@@ -295,7 +295,7 @@ Camera → Detection → Database → RAG → LLM → Conversational Interface
 
 **Question:** *"I got an alert at 11 PM. What was it?"*
 
-**With IntelliCam AI:**
+**With Netra.AI:**
 - "What triggered the alert at 11 PM?" → *"A person was detected in the server room at 11:03 PM. They used an access card."*
 - "Show me the video" → [Displays 1-minute clip]
 - "Did they leave?" → *"Yes, they left at 11:07 PM"*
@@ -306,7 +306,7 @@ Camera → Detection → Database → RAG → LLM → Conversational Interface
 
 **Question:** *"Is there a blue car that hasn't left yet?"*
 
-**With IntelliCam AI:**
+**With Netra.AI:**
 - "Show me all cars that entered but haven't left" → *"Found 3 vehicles. 1 blue sedan entered at 9:15 AM"*
 - "Show me where it's parked" → [Displays live feed + snapshot]
 - "Alert me when it leaves" → *"Okay, I'll notify you when the blue sedan exits"*
@@ -319,7 +319,7 @@ Camera → Detection → Database → RAG → LLM → Conversational Interface
 ✅ **Instant answers** replace hours of footage review
 ✅ **Proactive intelligence** replaces passive monitoring
 
-**That's IntelliCam AI.**
+**That's Netra.AI.**
 
 ---
 
@@ -341,7 +341,7 @@ Camera → Detection → Database → RAG → LLM → Conversational Interface
 
 ---
 
-**IntelliCam AI by the Numbers:**
+**Netra.AI by the Numbers:**
 
 ✅ **3 seconds** - Average query response time (vs 30 minutes manual search)
 
@@ -359,7 +359,7 @@ Camera → Detection → Database → RAG → LLM → Conversational Interface
 
 **The Impact:**
 
-| Metric | Traditional | IntelliCam AI | Improvement |
+| Metric | Traditional | Netra.AI | Improvement |
 |--------|-------------|---------------|-------------|
 | Search Time | 30 min | 3 sec | **600x faster** |
 | Footage Utilization | 5% | 100% | **20x better** |
@@ -566,7 +566,7 @@ Analyzed **100+ sources** to identify gaps in current surveillance AI technology
 
 ### Summary: The Critical Gap
 
-| Feature | Existing Surveillance Systems | IntelliCam AI |
+| Feature | Existing Surveillance Systems | Netra.AI |
 |---------|------------------------------|---------------|
 | Real-Time Detection | ✅ Yes | ✅ Yes |
 | Anomaly Alerts | ✅ Yes | ✅ Yes |
@@ -585,7 +585,7 @@ Analyzed **100+ sources** to identify gaps in current surveillance AI technology
 3. Privacy-preserving local processing ✅
 4. Multi-turn dialogue with context awareness ✅
 
-➡️ **IntelliCam AI is the first to bridge this gap**
+➡️ **Netra.AI is the first to bridge this gap**
 
 ---
 
@@ -600,7 +600,7 @@ Analyzed **100+ sources** to identify gaps in current surveillance AI technology
 - Critical events lost in hours of recordings
 
 **Justification:**
-According to industry reports, the average security operator can effectively monitor only **4-6 cameras** at once. Beyond this, attention drops drastically, leading to missed incidents. IntelliCam AI solves this by letting AI watch all cameras and answer questions on demand.
+According to industry reports, the average security operator can effectively monitor only **4-6 cameras** at once. Beyond this, attention drops drastically, leading to missed incidents. Netra.AI solves this by letting AI watch all cameras and answer questions on demand.
 
 ---
 
@@ -623,7 +623,7 @@ A study by CheckVideo (2025) found that operators spend **60% of their time** na
 - Operators must manually piece together context
 
 **Justification:**
-Current systems detect threats but cannot explain them. When an alert fires at 2 AM, operators waste precious time investigating manually. IntelliCam AI provides instant context through conversation.
+Current systems detect threats but cannot explain them. When an alert fires at 2 AM, operators waste precious time investigating manually. Netra.AI provides instant context through conversation.
 
 ---
 
@@ -635,7 +635,7 @@ Current systems detect threats but cannot explain them. When an alert fires at 2
 - Lack of user trust in cloud surveillance
 
 **Justification:**
-According to Fluendo Research (2025), **78% of organizations** prefer local AI processing due to privacy concerns. IntelliCam AI addresses this with 100% on-premises processing.
+According to Fluendo Research (2025), **78% of organizations** prefer local AI processing due to privacy concerns. Netra.AI addresses this with 100% on-premises processing.
 
 ---
 
@@ -656,7 +656,7 @@ According to Fluendo Research (2025), **78% of organizations** prefer local AI p
 - ❌ Manual footage review
 - ❌ Cloud dependency (privacy risks)
 
-➡️ **IntelliCam AI bridges this gap**
+➡️ **Netra.AI bridges this gap**
 
 ---
 
@@ -746,7 +746,7 @@ We wanted our project to have **social impact**, not just technical merit.
 
 ---
 
-### Why "IntelliCam AI" as the Title?
+### Why "Netra.AI" as the Title?
 
 **Title Breakdown:**
 - **IntelliCam** = Intelligent + Camera (brand-friendly, memorable)
@@ -940,13 +940,13 @@ User sees: Chat message + Visual timeline + Thumbnails
 ```
 User: "What's happening at the main entrance right now?"
 
-IntelliCam AI: "Currently, I see 2 people standing near
+Netra.AI: "Currently, I see 2 people standing near
 the main entrance. One person entered 30 seconds ago.
 Would you like to see the live feed?"
 
 User: "Yes, show me"
 
-IntelliCam AI: [Displays live feed with detection boxes]
+Netra.AI: [Displays live feed with detection boxes]
 "The person on the left has been there for 3 minutes.
 Should I alert you if they remain for longer?"
 ```
@@ -958,7 +958,7 @@ Should I alert you if they remain for longer?"
 ```
 User: "Show me when the red car left yesterday"
 
-IntelliCam AI: "I found 1 red vehicle departure yesterday
+Netra.AI: "I found 1 red vehicle departure yesterday
 at 4:37 PM from the parking lot. Here's the clip..."
 [Shows 30-second video excerpt]
 ```
@@ -981,13 +981,13 @@ at 4:37 PM from the parking lot. Here's the clip..."
 
 ### 3. User Experience
 
-#### Before IntelliCam AI (Traditional Systems)
+#### Before Netra.AI (Traditional Systems)
 ❌ Monitor 10 camera feeds manually
 ❌ Search through hours of footage
 ❌ Learn complex dashboard interfaces
 ❌ Miss critical events in real-time
 
-#### After IntelliCam AI
+#### After Netra.AI
 ✅ Ask questions in plain English
 ✅ Get instant answers about live/recorded events
 ✅ Zero training required (ChatGPT-like interface)

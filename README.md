@@ -1,4 +1,4 @@
-# IntelliCam AI 🎥🤖
+# Netra.AI (नेत्र.AI) 🎥🤖
 
 > **Your Cameras Can Finally Answer Questions - Just Ask in Plain English**
 
@@ -7,9 +7,9 @@
 [![React](https://img.shields.io/badge/react-%2320232a.svg?style=flat&logo=react&logoColor=%2361DAFB)](https://reactjs.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-005571?style=flat&logo=fastapi)](https://fastapi.tiangolo.com/)
 
-**IntelliCam AI** is an intelligent surveillance system that transforms passive cameras into conversational AI assistants. Have natural, multi-turn conversations about live and recorded surveillance data - like ChatGPT for your security cameras.
+**Netra.AI** is an intelligent surveillance system that transforms passive cameras into conversational AI assistants. Have natural, multi-turn conversations about live and recorded surveillance data - like ChatGPT for your security cameras.
 
-![Project Banner](https://via.placeholder.com/1200x400/0066cc/ffffff?text=IntelliCam+AI+-+Conversational+Surveillance+Intelligence)
+![Project Banner](https://via.placeholder.com/1200x400/0066cc/ffffff?text=Netra.AI+-+Conversational+Surveillance+Intelligence)
 
 ---
 
@@ -254,7 +254,7 @@ See [PROJECT_DOCUMENTATION_BASIC.md](./docs/PROJECT_DOCUMENTATION_BASIC.md#setup
 
 1. **Install IP Webcam app** on Android phone
 2. **Start server** in the app
-3. **Add camera** to IntelliCam AI dashboard
+3. **Add camera** to Netra.AI dashboard
 4. **Start streaming** and chatting with AI!
 
 **Alternative**: Use any RTSP/HTTP camera stream
