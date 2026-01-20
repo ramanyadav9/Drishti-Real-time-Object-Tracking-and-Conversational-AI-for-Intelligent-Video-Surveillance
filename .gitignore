@@ -76,3 +76,10 @@ volumes/
 
 
 prompts/
+
+app-V10/
+
+app-V10.zip
+*.zip
+
+netra-ai-testing/
