@@ -673,7 +673,7 @@ The Model Context Protocol (MCP), released in November 2024, is an emerging stan
 Defines the open standard for connecting AI assistants to systems/data. Introduces a universal **JSON-RPC protocol** for "tools," "resources," and "prompts." Enables standardized LLM-to-tool communication.
 
 **Key Features:**
-- **Universal Protocol:** Works with any LLM (Claude, GPT, Llama)
+- **Universal Protocol:** Works with any LLM (GPT, Llama, Mistral)
 - **Tool Discovery:** LLMs can dynamically discover available tools
 - **Resource Access:** Structured data access (databases, APIs)
 - **Prompt Templates:** Reusable conversational patterns

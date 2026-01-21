@@ -87,7 +87,7 @@ Organizations need surveillance systems that are:
 
 **Netra.AI** transforms passive CCTV into an intelligent security assistant by combining:
 
-1. **Real-Time AI Detection & Tracking** (YOLOv10 + DeepSORT)
+1. **Real-Time AI Detection & Tracking** (YOLOv8 + ByteTrack)
 2. **Face Recognition System** (InsightFace + FAISS)
 3. **Zone-Based Security Alerts** (Restricted/Loitering/Counting zones)
 4. **Track-Based Efficient Storage** (99.5% storage reduction)
@@ -159,7 +159,50 @@ Organizations need surveillance systems that are:
 
 ## 5. System Architecture
 
-### 5.1 High-Level Architecture
+### 5.1 Architecture Approach
+
+**Microservice Architecture** (Recommended for team development):
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                    NETRA.AI MICROSERVICE ARCHITECTURE                        │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  ┌──────────────┐         ┌──────────────────────┐                          │
+│  │   Frontend   │  REST   │    Main Backend      │                          │
+│  │   (React)    │────────▶│    (Port 8000)       │                          │
+│  │   Port 3000  │         │                      │                          │
+│  └──────────────┘         │  • Cameras API       │                          │
+│                           │  • Events API        │                          │
+│                           │  • Zones API         │                          │
+│                           │  • Faces API         │                          │
+│                           │  • Chat API ─────────┼──┐                       │
+│                           │  • AI Pipeline       │  │                       │
+│                           └──────────────────────┘  │ Internal REST         │
+│                                      │              │                       │
+│                                      │              ▼                       │
+│                           ┌──────────▼──────────────────────────┐          │
+│                           │      Intelligence Service           │          │
+│                           │         (Port 8001)                 │          │
+│                           │                                     │          │
+│                           │  • LLM Client (Groq/Ollama)        │          │
+│                           │  • RAG Pipeline                     │          │
+│                           │  • Report Generation                │          │
+│                           │  • MCP Tools                        │          │
+│                           └─────────────────────────────────────┘          │
+│                                                                              │
+│  BENEFITS:                                                                  │
+│  ✓ Team members can work independently                                     │
+│  ✓ Intelligence service can scale separately                               │
+│  ✓ Easy to swap LLM providers (Groq ↔ Ollama)                             │
+│  ✓ Frontend talks to single backend (simpler)                              │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+*Note: A monolithic approach (single backend) is also viable for simpler deployments.*
+
+### 5.2 System Components
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -168,7 +211,7 @@ Organizations need surveillance systems that are:
 │                                                                              │
 │                           ┌─────────────────────┐                           │
 │                           │   NETRA DASHBOARD   │                           │
-│                           │  (React + TypeScript)│                          │
+│                           │     (React + JSX)    │                          │
 │                           │                     │                           │
 │                           │  • Live Camera Grid │                           │
 │                           │  • Event Timeline   │                           │
@@ -198,12 +241,12 @@ Organizations need surveillance systems that are:
 │  │ CAMERA PROCESS 1   │  │ CAMERA PROCESS 2   │  │ CAMERA PROCESS N   │    │
 │  │                    │  │                    │  │                    │    │
 │  │ ┌────────────────┐ │  │ ┌────────────────┐ │  │ ┌────────────────┐ │    │
-│  │ │   YOLOv10n     │ │  │ │   YOLOv10n     │ │  │ │   YOLOv10n     │ │    │
+│  │ │   YOLOv8n     │ │  │ │   YOLOv8n     │ │  │ │   YOLOv8n     │ │    │
 │  │ │   (Detector)   │ │  │ │   (Detector)   │ │  │ │   (Detector)   │ │    │
 │  │ └───────┬────────┘ │  │ └───────┬────────┘ │  │ └───────┬────────┘ │    │
 │  │         ▼          │  │         ▼          │  │         ▼          │    │
 │  │ ┌────────────────┐ │  │ ┌────────────────┐ │  │ ┌────────────────┐ │    │
-│  │ │   DeepSORT     │ │  │ │   DeepSORT     │ │  │ │   DeepSORT     │ │    │
+│  │ │   ByteTrack     │ │  │ │   ByteTrack     │ │  │ │   ByteTrack     │ │    │
 │  │ │   (Tracker)    │ │  │ │   (Tracker)    │ │  │ │   (Tracker)    │ │    │
 │  │ └───────┬────────┘ │  │ └───────┬────────┘ │  │ └───────┬────────┘ │    │
 │  │         ▼          │  │         ▼          │  │         ▼          │    │
@@ -275,19 +318,19 @@ Organizations need surveillance systems that are:
 │  └─────────────────────────────────────────────────────────────────────┘    │
 │                                      │                                       │
 │                                      ▼                                       │
-│  STAGE 2: OBJECT DETECTION (YOLOv10)                                        │
+│  STAGE 2: OBJECT DETECTION (YOLOv8)                                        │
 │  ┌─────────────────────────────────────────────────────────────────────┐    │
 │  │  Input:  Preprocessed frame                                         │    │
-│  │  Model:  YOLOv10n.pt (6MB, NMS-free)                               │    │
+│  │  Model:  YOLOv8n.pt (6MB, NMS-free)                               │    │
 │  │  Output: [{bbox, class_name, class_id, confidence}, ...]           │    │
 │  │  Classes: 80 COCO classes (person, car, bag, etc.)                 │    │
 │  └─────────────────────────────────────────────────────────────────────┘    │
 │                                      │                                       │
 │                                      ▼                                       │
-│  STAGE 3: OBJECT TRACKING (DeepSORT)                                        │
+│  STAGE 3: OBJECT TRACKING (ByteTrack)                                        │
 │  ┌─────────────────────────────────────────────────────────────────────┐    │
 │  │  Input:  Detections from YOLO                                       │    │
-│  │  Model:  DeepSORT (25MB appearance model)                          │    │
+│  │  Model:  ByteTrack (25MB appearance model)                          │    │
 │  │  Output: [{track_id, bbox, class, velocity, age}, ...]             │    │
 │  │                                                                      │    │
 │  │  Key Features:                                                       │    │
@@ -399,7 +442,7 @@ Organizations need surveillance systems that are:
 │                                                                              │
 │  YOLOV10 OBJECT DETECTION                                                   │
 │  ┌─────────────────────────────────────────────────────────────────────┐    │
-│  │  Model: YOLOv10n (Nano)                                             │    │
+│  │  Model: YOLOv8n (Nano)                                             │    │
 │  │  Size: ~6 MB                                                         │    │
 │  │  Classes: 80 COCO classes                                           │    │
 │  │  Architecture: NMS-free end-to-end (faster than YOLOv8)            │    │
@@ -416,21 +459,21 @@ Organizations need surveillance systems that are:
 │  │  • CPU (i7): ~15 FPS detection only                                 │    │
 │  └─────────────────────────────────────────────────────────────────────┘    │
 │                                                                              │
-│  DEEPSORT OBJECT TRACKING                                                   │
+│  BYTETRACK OBJECT TRACKING                                                  │
 │  ┌─────────────────────────────────────────────────────────────────────┐    │
-│  │  Model: DeepSORT with ReID features                                 │    │
-│  │  Size: ~25 MB (appearance model)                                    │    │
+│  │  Library: supervision (sv.ByteTrack)                                │    │
+│  │  Size: Built-in (no separate model file)                            │    │
 │  │                                                                      │    │
 │  │  Configuration:                                                      │    │
-│  │  • max_age: 30 frames (1 second at 30 FPS)                         │    │
-│  │  • n_init: 3 frames to confirm new track                           │    │
-│  │  • max_iou_distance: 0.7                                            │    │
-│  │  • max_cosine_distance: 0.3                                         │    │
+│  │  • track_activation_threshold: 0.25                                 │    │
+│  │  • lost_track_buffer: 30 frames                                     │    │
+│  │  • minimum_matching_threshold: 0.8                                  │    │
+│  │  • frame_rate: 30                                                   │    │
 │  │                                                                      │    │
-│  │  Why DeepSORT over ByteTrack:                                       │    │
-│  │  ✅ Better ID stability (appearance features)                       │    │
-│  │  ✅ Handles occlusions better                                       │    │
-│  │  ✅ More reliable re-identification                                 │    │
+│  │  Why ByteTrack:                                                      │    │
+│  │  ✅ Built into ultralytics/supervision (no extra deps)             │    │
+│  │  ✅ Proven in App-V10 (already working code)                        │    │
+│  │  ✅ Fast and lightweight                                            │    │
 │  │                                                                      │    │
 │  │  Output per track:                                                  │    │
 │  │  • track_id: Persistent ID across frames                            │    │
@@ -746,12 +789,13 @@ Organizations need surveillance systems that are:
 
 | Component | Technology | Size | Purpose |
 |-----------|------------|------|---------|
-| Object Detection | **YOLOv10n** | 6 MB | Real-time detection (80 classes) |
-| Object Tracking | **DeepSORT** | 25 MB | Persistent ID tracking |
+| Object Detection | **YOLOv8n** | 6 MB | Real-time detection (80 classes) |
+| Object Tracking | **ByteTrack** | Built-in | Persistent ID tracking (in supervision lib) |
 | Face Recognition | **InsightFace buffalo_l** | 100 MB | Face detection & embedding |
 | Face Index | **FAISS** | Dynamic | Fast similarity search (512-dim) |
 | Pose Detection | **MediaPipe Pose** | 10 MB | Posture & fall detection |
-| LLM | **Llama 3.2 (3B)** via Ollama | 2 GB | Natural language interface |
+| LLM (Demo) | **Groq API** (Llama 3) | Cloud | Fast, free tier for demo |
+| LLM (Prod) | **Llama 3.2 (3B)** via Ollama | 2 GB | Local, private deployment |
 | Embeddings | **nomic-embed-text** | 300 MB | Semantic search |
 
 **Total AI Model Size: ~2.5 GB** (including LLM)
@@ -780,7 +824,7 @@ Organizations need surveillance systems that are:
 
 | Component | Technology | Purpose |
 |-----------|------------|---------|
-| Framework | **React + TypeScript** | Modern UI |
+| Framework | **React + JSX** | Modern UI |
 | Styling | **Tailwind CSS + shadcn/ui** | Rapid development |
 | State | **Zustand** | State management |
 | Streaming | **SSE (EventSource)** | Real-time updates |
@@ -799,6 +843,34 @@ Organizations need surveillance systems that are:
 | Storage | 50 GB SSD | 100 GB SSD |
 | Cameras | 1-2 | 2-4 |
 
+**Demo Camera Setup (2 Cameras):**
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         DEMO CAMERA CONFIGURATION                            │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  Camera 1: Phone (IP Webcam App)                                            │
+│  ├── Android: IP Webcam app → http://192.168.x.x:8080/video                │
+│  ├── iPhone: EpocCam / iVCam                                                │
+│  └── Connect via WiFi (same network)                                        │
+│                                                                              │
+│  Camera 2: USB Webcam / Second Phone                                        │
+│  ├── USB: /dev/video0 or device index 0                                     │
+│  └── Phone: Another IP Webcam instance                                      │
+│                                                                              │
+│  Architecture: Separate Process per Camera                                  │
+│  ┌─────────────────┐    ┌─────────────────┐                                │
+│  │ Camera 1 Process│    │ Camera 2 Process│                                │
+│  │ YOLOv8 (~500MB) │    │ YOLOv8 (~500MB) │                                │
+│  │ ByteTrack       │    │ ByteTrack       │                                │
+│  │ Port: 5001      │    │ Port: 5002      │                                │
+│  └─────────────────┘    └─────────────────┘                                │
+│                                                                              │
+│  Total VRAM: ~1GB (manageable on most GPUs)                                 │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
 ### 8.2 Performance Expectations
 
 | Configuration | Detection FPS | Combined FPS | Max Cameras |
@@ -816,7 +888,7 @@ Organizations need surveillance systems that are:
 ### 9.1 In Scope (MVP)
 
 - [x] Real-time object detection (80 COCO classes)
-- [x] Persistent object tracking with DeepSORT
+- [x] Persistent object tracking with ByteTrack (via supervision)
 - [x] Face recognition (registration + identification)
 - [x] Zone management (restricted, loitering, counting)
 - [x] Track-based event storage (99.5% reduction)
@@ -842,7 +914,7 @@ Organizations need surveillance systems that are:
 | Limitation | Impact | Mitigation |
 |------------|--------|------------|
 | 80 classes only | Cannot detect custom objects | Document as POC limitation |
-| ID switching | Tracker may reassign IDs | DeepSORT minimizes this |
+| ID switching | Tracker may reassign IDs | ByteTrack handles this well |
 | Face quality | Poor lighting affects accuracy | Quality threshold (0.60) |
 | LLM latency | 2-5 second response time | Acceptable for queries |
 | CPU performance | 5-10 FPS on CPU | GPU recommended for demo |
@@ -856,7 +928,7 @@ Organizations need surveillance systems that are:
 
 | Week | Phase | Deliverables |
 |------|-------|--------------|
-| **1-2** | Core AI Pipeline | YOLOv10 + DeepSORT integration, track state manager |
+| **1-2** | Core AI Pipeline | YOLOv8 + ByteTrack integration, track state manager |
 | **3-4** | Face & Zone | InsightFace + FAISS, zone checker, MediaPipe pose |
 | **5-6** | Backend API | FastAPI, camera management, multi-process architecture |
 | **7** | Data Storage | OpenSearch, MinIO, ChromaDB setup |
@@ -901,7 +973,7 @@ Organizations need surveillance systems that are:
 This project demonstrates mastery of:
 
 - **Full-Stack Development**: FastAPI, React, OpenSearch
-- **AI/ML Engineering**: YOLOv10, DeepSORT, InsightFace, LLM
+- **AI/ML Engineering**: YOLOv8, ByteTrack (supervision), InsightFace, LLM
 - **System Architecture**: Multi-process, real-time streaming
 - **Cutting-Edge Technologies**: MCP, RAG, vector databases
 - **Security Awareness**: Zone-based alerts, RBAC
@@ -912,7 +984,7 @@ This project demonstrates mastery of:
 
 **Netra.AI** transforms passive surveillance into an intelligent security assistant by combining:
 
-1. **State-of-the-art AI** (YOLOv10 + DeepSORT + InsightFace)
+1. **State-of-the-art AI** (YOLOv8 + ByteTrack + InsightFace)
 2. **Innovative storage** (99.5% reduction with track-based approach)
 3. **Natural language interface** (LLM + RAG)
 4. **Proactive security** (Zone alerts + anomaly detection)
@@ -923,8 +995,8 @@ This system addresses real-world challenges in the **$50B+ surveillance market**
 
 ## 14. References
 
-1. YOLOv10: Real-Time End-to-End Object Detection
-2. DeepSORT: Deep Learning to Track Custom Objects
+1. YOLOv8: Ultralytics Object Detection
+2. ByteTrack: Simple, Online and Realtime Tracking
 3. InsightFace: 2D and 3D Face Analysis Project
 4. OpenSearch Documentation
 5. LangChain RAG Documentation

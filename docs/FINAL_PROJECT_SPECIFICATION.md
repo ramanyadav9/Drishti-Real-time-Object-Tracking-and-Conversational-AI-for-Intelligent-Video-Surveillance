@@ -31,7 +31,7 @@
 
 **Netra.AI (नेत्र.AI)** - meaning "The Eye" in Sanskrit - is an AI-powered smart surveillance system that combines:
 
-- **Real-time Detection & Tracking** (YOLOv10 + DeepSORT)
+- **Real-time Detection & Tracking** (YOLOv8 + ByteTrack)
 - **Face Recognition** (InsightFace + FAISS) - *from App-V10*
 - **Zone-based Security Alerts** (Restricted/Loitering zones) - *from App-V10*
 - **Posture Detection** (MediaPipe) - *from App-V10*
@@ -48,9 +48,9 @@
 │                                                                              │
 │  DETECTION & TRACKING                    FACE RECOGNITION                   │
 │  ┌─────────────────────┐                 ┌─────────────────────┐            │
-│  │ ✓ YOLOv10n (6MB)    │                 │ ✓ InsightFace       │            │
+│  │ ✓ YOLOv8n (6MB)     │                 │ ✓ InsightFace       │            │
 │  │ ✓ 80 COCO Classes   │                 │ ✓ buffalo_l model   │            │
-│  │ ✓ DeepSORT Tracker  │                 │ ✓ FAISS 512-dim     │            │
+│  │ ✓ ByteTrack (built-in)│               │ ✓ FAISS 512-dim     │            │
 │  │ ✓ Persistent IDs    │                 │ ✓ Known/Unknown     │            │
 │  │ ✓ Motion Vectors    │                 │ ✓ Face Registration │            │
 │  └─────────────────────┘                 └─────────────────────┘            │
@@ -90,7 +90,7 @@
 
 | App-V10 Feature | Netra.AI Enhancement |
 |-----------------|----------------------|
-| YOLOv8 + ByteTrack | YOLOv10 + DeepSORT (better ID stability) |
+| YOLOv8 + ByteTrack | Same (proven, built-in tracking) |
 | SQLite storage | OpenSearch (scalable search) |
 | Flask backend | FastAPI (async, faster) |
 | Embedded HTML | React dashboard (modern UI) |
@@ -101,7 +101,61 @@
 
 ## 2. System Architecture
 
-### 2.1 High-Level Architecture
+### 2.0 Architecture Options
+
+Netra.AI supports two deployment architectures:
+
+**Option A: Monolithic (Single Backend)** - Simpler, all-in-one
+**Option B: Microservice (Recommended)** - Team-friendly, scalable
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                    MICROSERVICE ARCHITECTURE (RECOMMENDED)                   │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  ┌──────────────────┐       ┌────────────────────────────────┐              │
+│  │     Frontend     │ REST  │        Main Backend            │              │
+│  │   (React + JSX)  │──────▶│         (Port 8000)            │              │
+│  │    Port: 3000    │       │                                │              │
+│  └──────────────────┘       │  ┌──────────────────────────┐  │              │
+│                             │  │  API Endpoints           │  │              │
+│                             │  │  • /cameras              │  │              │
+│                             │  │  • /events               │  │              │
+│                             │  │  • /zones                │  │              │
+│                             │  │  • /faces                │  │              │
+│                             │  │  • /chat ────────────────┼──┼───┐          │
+│                             │  └──────────────────────────┘  │   │          │
+│                             │                                │   │          │
+│                             │  ┌──────────────────────────┐  │   │ Internal │
+│                             │  │  AI Pipeline             │  │   │  REST    │
+│                             │  │  • YOLOv8 + ByteTrack    │  │   │          │
+│                             │  │  • Face Recognition      │  │   │          │
+│                             │  │  • Zone Checker          │  │   │          │
+│                             │  └──────────────────────────┘  │   │          │
+│                             └────────────────────────────────┘   │          │
+│                                           │                      │          │
+│                                           │ Events               ▼          │
+│                                           │         ┌────────────────────┐  │
+│                                           │         │ Intelligence       │  │
+│                             ┌─────────────▼─────┐   │ Service (8001)     │  │
+│                             │  Data Stores      │   │                    │  │
+│                             │  • OpenSearch     │◀──│ • LLM (Groq/Ollama)│  │
+│                             │  • ChromaDB       │   │ • RAG Pipeline     │  │
+│                             │  • MinIO          │   │ • Report Generator │  │
+│                             │  • SQLite         │   │ • MCP Tools        │  │
+│                             └───────────────────┘   └────────────────────┘  │
+│                                                                              │
+│  BENEFITS:                                                                  │
+│  ✓ Team members work independently on different services                   │
+│  ✓ Intelligence service can scale separately (GPU-heavy)                   │
+│  ✓ Easy to swap LLM providers (Groq API ↔ Ollama)                         │
+│  ✓ Frontend talks to single backend (simpler integration)                  │
+│  ✓ Services can be deployed on different machines                          │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 2.1 Monolithic Architecture (Reference)
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -110,7 +164,7 @@
 │                                                                              │
 │                              PRESENTATION LAYER                              │
 │  ┌───────────────────────────────────────────────────────────────────────┐  │
-│  │                     NETRA DASHBOARD (React + TypeScript)               │  │
+│  │                     NETRA DASHBOARD (React + JSX)                      │  │
 │  │                                                                        │  │
 │  │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌───────────┐ │  │
 │  │  │  Live Feeds  │  │    Zone      │  │   Events &   │  │  Netra    │ │  │
@@ -161,8 +215,8 @@
 │  │              NETRA AI PROCESSOR (Per Camera Subprocess)              │    │
 │  │                                                                      │    │
 │  │   ┌─────────────┐    ┌─────────────┐    ┌─────────────────────────┐│    │
-│  │   │  YOLOv10n   │───▶│  DeepSORT   │───▶│   Track State Manager   ││    │
-│  │   │  Detector   │    │  Tracker    │    │   (Entry/Exit/Snapshot) ││    │
+│  │   │  YOLOv8n    │───▶│  ByteTrack  │───▶│   Track State Manager   ││    │
+│  │   │  Detector   │    │  (built-in) │    │   (Entry/Exit/Snapshot) ││    │
 │  │   └─────────────┘    └─────────────┘    └─────────────────────────┘│    │
 │  │         │                  │                        │               │    │
 │  │         ▼                  ▼                        ▼               │    │
@@ -184,15 +238,15 @@
 │                              MCP & LLM LAYER                                 │
 │                                                                              │
 │  ┌─────────────────────┐  ┌─────────────────────┐  ┌────────────────────┐  │
-│  │   NETRA MCP SERVER  │  │   OLLAMA / vLLM     │  │   RAG PIPELINE     │  │
+│  │   NETRA MCP SERVER  │  │   LLM SERVICE       │  │   RAG PIPELINE     │  │
 │  │                     │  │                     │  │                    │  │
-│  │  Tools:             │  │  Model:             │  │  ┌──────────────┐ │  │
-│  │  - search_events    │◀─│  - Llama 3.2 (3B)   │◀─│  │ ChromaDB     │ │  │
-│  │  - get_camera_status│  │  - Qwen2.5          │  │  │ Embeddings   │ │  │
-│  │  - person_timeline  │  │  - Mistral          │  │  └──────────────┘ │  │
-│  │  - zone_analytics   │  │                     │  │         │        │  │
-│  │  - generate_report  │  │  Embedding:         │  │  ┌──────────────┐ │  │
-│  │                     │  │  - nomic-embed-text │──│─▶│ Retriever    │ │  │
+│  │  Tools:             │  │  Demo: Groq API     │  │  ┌──────────────┐ │  │
+│  │  - search_events    │◀─│  (Llama 3, fast)    │◀─│  │ ChromaDB     │ │  │
+│  │  - get_camera_status│  │                     │  │  │ Embeddings   │ │  │
+│  │  - person_timeline  │  │  Prod: Ollama       │  │  └──────────────┘ │  │
+│  │  - zone_analytics   │  │  (Llama 3.2 local)  │  │         │        │  │
+│  │  - generate_report  │  │                     │  │  ┌──────────────┐ │  │
+│  │                     │  │  Embedding: nomic   │──│─▶│ Retriever    │ │  │
 │  └─────────────────────┘  └─────────────────────┘  │  └──────────────┘ │  │
 │                                                     └────────────────────┘  │
 ├─────────────────────────────────────────────────────────────────────────────┤
@@ -268,8 +322,8 @@
 │  │  Source: rtsp://... │  │  Source: /dev/video0│  │  Source: file.mp4   │ │
 │  │                     │  │                     │  │                     │ │
 │  │  ┌───────────────┐  │  │  ┌───────────────┐  │  │  ┌───────────────┐  │ │
-│  │  │ YOLOv10 (own) │  │  │  │ YOLOv10 (own) │  │  │  │ YOLOv10 (own) │  │ │
-│  │  │ DeepSORT(own) │  │  │  │ DeepSORT(own) │  │  │  │ DeepSORT(own) │  │ │
+│  │  │ YOLOv8 (own)  │  │  │  │ YOLOv8 (own)  │  │  │  │ YOLOv8 (own)  │  │ │
+│  │  │ ByteTrack     │  │  │  │ ByteTrack     │  │  │  │ ByteTrack     │  │ │
 │  │  │ InsightFace   │  │  │  │ InsightFace   │  │  │  │ InsightFace   │  │ │
 │  │  │ (shared FAISS)│  │  │  │ (shared FAISS)│  │  │  │ (shared FAISS)│  │ │
 │  │  └───────────────┘  │  │  └───────────────┘  │  │  └───────────────┘  │ │
@@ -308,10 +362,10 @@
 │  └─────────────────────────────────────────────────────────────────────┘    │
 │                                      │                                       │
 │                                      ▼                                       │
-│  STAGE 2: OBJECT DETECTION (YOLOv10)                                        │
+│  STAGE 2: OBJECT DETECTION (YOLOv8)                                         │
 │  ┌─────────────────────────────────────────────────────────────────────┐    │
 │  │  Input: Preprocessed Frame                                          │    │
-│  │  Model: YOLOv10n.pt (NMS-free, faster)                             │    │
+│  │  Model: YOLOv8n.pt (with built-in tracking)                        │    │
 │  │                                                                      │    │
 │  │  Output per detection:                                              │    │
 │  │  {                                                                   │    │
@@ -323,10 +377,10 @@
 │  └─────────────────────────────────────────────────────────────────────┘    │
 │                                      │                                       │
 │                                      ▼                                       │
-│  STAGE 3: OBJECT TRACKING (DeepSORT)                                        │
+│  STAGE 3: OBJECT TRACKING (ByteTrack)                                       │
 │  ┌─────────────────────────────────────────────────────────────────────┐    │
 │  │  Input: Detections from YOLO                                        │    │
-│  │  Algorithm: DeepSORT (deep appearance + Kalman filter)             │    │
+│  │  Algorithm: ByteTrack (built into ultralytics/supervision)         │    │
 │  │                                                                      │    │
 │  │  Output per track:                                                  │    │
 │  │  {                                                                   │    │
@@ -479,8 +533,8 @@ class NetraProcessor:
         self.source = camera_config['source']
 
         # AI Models
-        self.detector = YOLOv10Detector(model_path='yolov10n.pt')
-        self.tracker = DeepSORTTracker(max_age=30, n_init=3)
+        self.detector = YOLO('yolov8n.pt')
+        self.tracker = sv.ByteTrack()  # supervision library
         self.face_recognizer = FaceRecognizer(threshold=0.50)
         self.pose_detector = PoseDetector()
 
@@ -672,9 +726,9 @@ class Severity:
 │                        NETRA AI MODEL SPECIFICATIONS                         │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │                                                                              │
-│  MODEL 1: YOLOv10n (Object Detection)                                       │
+│  MODEL 1: YOLOv8n (Object Detection)                                        │
 │  ┌─────────────────────────────────────────────────────────────────────┐    │
-│  │  File: yolov10n.pt                                                   │    │
+│  │  File: yolov8n.pt                                                    │    │
 │  │  Size: ~6 MB                                                         │    │
 │  │  Input: 640x640 RGB                                                  │    │
 │  │  Classes: 80 COCO classes                                            │    │
@@ -689,22 +743,22 @@ class Severity:
 │  │  - Throughput: ~15 FPS                                               │    │
 │  └─────────────────────────────────────────────────────────────────────┘    │
 │                                                                              │
-│  MODEL 2: DeepSORT (Object Tracking)                                        │
+│  MODEL 2: ByteTrack (Object Tracking)                                       │
 │  ┌─────────────────────────────────────────────────────────────────────┐    │
-│  │  File: deep_sort/ckpt.t7                                             │    │
-│  │  Size: ~25 MB                                                        │    │
-│  │  Feature Extractor: ResNet-based appearance model                    │    │
+│  │  Library: supervision (sv.ByteTrack)                                 │    │
+│  │  Size: Built-in (no separate model file)                            │    │
+│  │  Algorithm: IoU-based association + Kalman filter                   │    │
 │  │                                                                      │    │
 │  │  Configuration:                                                      │    │
-│  │  - max_age: 30 frames (1 second at 30 FPS)                          │    │
-│  │  - n_init: 3 frames to confirm track                                │    │
-│  │  - max_iou_distance: 0.7                                             │    │
-│  │  - max_cosine_distance: 0.3                                          │    │
+│  │  - track_activation_threshold: 0.25                                 │    │
+│  │  - lost_track_buffer: 30 frames                                     │    │
+│  │  - minimum_matching_threshold: 0.8                                  │    │
+│  │  - frame_rate: 30                                                   │    │
 │  │                                                                      │    │
-│  │  Why DeepSORT over ByteTrack:                                        │    │
-│  │  - Better ID stability (appearance features)                         │    │
-│  │  - Handles occlusions better                                         │    │
-│  │  - More reliable re-identification                                   │    │
+│  │  Why ByteTrack:                                                       │    │
+│  │  - Built into ultralytics/supervision (no extra dependencies)       │    │
+│  │  - Proven in App-V10 (already working code)                         │    │
+│  │  - Fast and lightweight                                              │    │
 │  └─────────────────────────────────────────────────────────────────────┘    │
 │                                                                              │
 │  MODEL 3: InsightFace buffalo_l (Face Recognition)                          │
@@ -1761,139 +1815,193 @@ NETRA_MCP_TOOLS = [
 
 ## 10. Project Structure
 
+### 10.1 Microservice Architecture (Recommended)
+
 ```
 netra-ai/
-├── backend/
-│   ├── netra/
-│   │   ├── __init__.py
-│   │   ├── main.py                     # FastAPI entry point
-│   │   ├── config.py                   # Configuration
-│   │   │
-│   │   ├── api/
-│   │   │   ├── __init__.py
-│   │   │   ├── v1/
-│   │   │   │   ├── cameras.py          # Camera endpoints
-│   │   │   │   ├── events.py           # Event endpoints
-│   │   │   │   ├── zones.py            # Zone endpoints
-│   │   │   │   ├── faces.py            # Face endpoints
-│   │   │   │   ├── chat.py             # LLM chat endpoints
-│   │   │   │   ├── auth.py             # Authentication
-│   │   │   │   └── users.py            # User management
-│   │   │   └── deps.py                 # Dependencies
-│   │   │
-│   │   ├── ai/
-│   │   │   ├── __init__.py
-│   │   │   ├── netra_processor.py      # Main AI processor
-│   │   │   ├── detector.py             # YOLOv10 wrapper
-│   │   │   ├── tracker.py              # DeepSORT wrapper
-│   │   │   ├── face_recognition.py     # InsightFace + FAISS
-│   │   │   ├── pose_detection.py       # MediaPipe wrapper
-│   │   │   ├── zone_checker.py         # Zone violation detection
-│   │   │   └── track_state.py          # Track state management
-│   │   │
-│   │   ├── core/
-│   │   │   ├── __init__.py
-│   │   │   ├── security.py             # Auth utilities
-│   │   │   ├── severity.py             # Severity levels
-│   │   │   ├── events.py               # Event generation
-│   │   │   └── exceptions.py           # Custom exceptions
-│   │   │
-│   │   ├── models/
-│   │   │   ├── __init__.py
-│   │   │   ├── camera.py               # Camera Pydantic models
-│   │   │   ├── event.py                # Event Pydantic models
-│   │   │   ├── zone.py                 # Zone Pydantic models
-│   │   │   ├── face.py                 # Face Pydantic models
-│   │   │   └── user.py                 # User Pydantic models
-│   │   │
-│   │   ├── services/
-│   │   │   ├── __init__.py
-│   │   │   ├── camera_manager.py       # Multi-process management
-│   │   │   ├── event_service.py        # Event processing
-│   │   │   ├── opensearch_service.py   # OpenSearch client
-│   │   │   ├── minio_service.py        # MinIO client
-│   │   │   ├── llm_service.py          # LLM/RAG service
-│   │   │   └── sse_service.py          # SSE streaming
-│   │   │
-│   │   ├── mcp/
-│   │   │   ├── __init__.py
-│   │   │   ├── server.py               # MCP server
-│   │   │   └── tools.py                # MCP tool definitions
-│   │   │
-│   │   └── workers/
-│   │       ├── __init__.py
-│   │       └── netra_camera_worker.py  # Camera subprocess
-│   │
-│   ├── models/                         # AI model files
-│   │   ├── yolov10n.pt
-│   │   ├── deep_sort/
-│   │   │   └── ckpt.t7
-│   │   └── insightface/
-│   │       └── buffalo_l/
-│   │
-│   ├── data/
-│   │   ├── netra.db                    # SQLite config DB
-│   │   ├── logs/                       # JSONL backup logs
-│   │   ├── faces/                      # Face images + FAISS index
-│   │   ├── chromadb/                   # Vector store
-│   │   └── cameras/                    # Per-camera data
-│   │
-│   ├── tests/
-│   │   ├── test_detector.py
-│   │   ├── test_tracker.py
-│   │   ├── test_face.py
-│   │   ├── test_zones.py
-│   │   └── test_api.py
-│   │
-│   ├── requirements.txt
-│   ├── Dockerfile
-│   └── pyproject.toml
 │
-├── frontend/
+├── services/
+│   │
+│   ├── backend/                          # MAIN BACKEND (Port 8000)
+│   │   ├── app/
+│   │   │   ├── __init__.py
+│   │   │   ├── main.py                   # FastAPI entry point
+│   │   │   ├── config.py                 # Configuration
+│   │   │   │
+│   │   │   ├── api/v1/
+│   │   │   │   ├── cameras.py            # Camera CRUD & control
+│   │   │   │   ├── events.py             # Event search & retrieval
+│   │   │   │   ├── zones.py              # Zone management
+│   │   │   │   ├── faces.py              # Face registration
+│   │   │   │   ├── chat.py               # Chat (calls intelligence-service)
+│   │   │   │   ├── reports.py            # Reports (calls intelligence-service)
+│   │   │   │   ├── analytics.py          # Analytics endpoints
+│   │   │   │   ├── streams.py            # Video streaming (SSE)
+│   │   │   │   └── health.py             # Health check
+│   │   │   │
+│   │   │   ├── ai/
+│   │   │   │   ├── detector.py           # YOLOv8 wrapper
+│   │   │   │   ├── tracker.py            # ByteTrack wrapper
+│   │   │   │   ├── face_recognition.py   # InsightFace + FAISS
+│   │   │   │   ├── pose_detector.py      # MediaPipe wrapper
+│   │   │   │   ├── zone_checker.py       # Zone violation detection
+│   │   │   │   └── netra_processor.py    # Main AI pipeline
+│   │   │   │
+│   │   │   ├── services/
+│   │   │   │   ├── camera_manager.py     # Multi-process camera management
+│   │   │   │   ├── event_processor.py    # Event generation
+│   │   │   │   ├── track_state.py        # Track lifecycle management
+│   │   │   │   ├── opensearch_client.py  # OpenSearch client
+│   │   │   │   ├── minio_client.py       # MinIO client
+│   │   │   │   ├── event_aggregator.py   # Collect events from all cameras
+│   │   │   │   └── intelligence_client.py # Call intelligence-service
+│   │   │   │
+│   │   │   ├── models/                   # Pydantic schemas
+│   │   │   │   ├── camera.py
+│   │   │   │   ├── event.py
+│   │   │   │   ├── zone.py
+│   │   │   │   ├── face.py
+│   │   │   │   └── track.py
+│   │   │   │
+│   │   │   └── core/
+│   │   │       ├── database.py           # SQLite + connections
+│   │   │       └── security.py           # Auth/RBAC
+│   │   │
+│   │   ├── ai_models/                    # AI model files
+│   │   │   ├── yolov8n.pt
+│   │   │   └── buffalo_l/                # InsightFace
+│   │   │
+│   │   ├── data/
+│   │   │   ├── netra.db                  # SQLite config
+│   │   │   ├── faces/                    # Face images
+│   │   │   └── logs/                     # JSONL backup
+│   │   │
+│   │   ├── requirements.txt
+│   │   ├── Dockerfile
+│   │   └── .env.example
+│   │
+│   │
+│   └── intelligence-service/             # LLM/RAG SERVICE (Port 8001)
+│       ├── app/
+│       │   ├── __init__.py
+│       │   ├── main.py                   # FastAPI entry point
+│       │   ├── config.py
+│       │   │
+│       │   ├── api/
+│       │   │   ├── chat.py               # Chat endpoints
+│       │   │   ├── reports.py            # Report generation
+│       │   │   ├── rag.py                # RAG query endpoints
+│       │   │   └── health.py
+│       │   │
+│       │   ├── llm/
+│       │   │   ├── ollama_client.py      # Ollama API client
+│       │   │   ├── groq_client.py        # Groq API client (demo)
+│       │   │   ├── prompt_templates.py   # System prompts
+│       │   │   └── response_generator.py # Generate responses
+│       │   │
+│       │   ├── rag/
+│       │   │   ├── pipeline.py           # RAG orchestration
+│       │   │   ├── query_processor.py    # NL → structured query
+│       │   │   ├── context_builder.py    # Build context from events
+│       │   │   ├── embedding_service.py  # Text → vectors
+│       │   │   └── chromadb_client.py    # Vector store client
+│       │   │
+│       │   ├── mcp/
+│       │   │   ├── server.py             # MCP server
+│       │   │   └── tools.py              # MCP tool definitions
+│       │   │
+│       │   ├── reports/
+│       │   │   ├── generator.py          # Report generation
+│       │   │   ├── pdf_export.py         # PDF export
+│       │   │   └── templates/
+│       │   │       ├── daily_summary.py
+│       │   │       ├── incident_report.py
+│       │   │       └── zone_report.py
+│       │   │
+│       │   ├── analytics/
+│       │   │   ├── event_stats.py        # Event statistics
+│       │   │   ├── zone_analytics.py     # Zone metrics
+│       │   │   └── person_timeline.py    # Track person across cameras
+│       │   │
+│       │   └── models/
+│       │       ├── chat.py
+│       │       ├── report.py
+│       │       └── query.py
+│       │
+│       ├── data/
+│       │   └── chromadb/                 # Vector database
+│       │
+│       ├── requirements.txt
+│       ├── Dockerfile
+│       └── .env.example
+│
+│
+├── frontend/                             # REACT UI (Port 3000)
 │   ├── src/
-│   │   ├── components/                 # (as detailed above)
-│   │   ├── pages/
-│   │   ├── hooks/
-│   │   ├── services/
-│   │   ├── store/
-│   │   ├── types/
-│   │   ├── App.tsx
-│   │   └── main.tsx
+│   │   ├── pages/                        # Page-wise structure
+│   │   │   ├── Dashboard/
+│   │   │   ├── Cameras/
+│   │   │   ├── Events/
+│   │   │   ├── Zones/
+│   │   │   ├── Faces/
+│   │   │   ├── Chat/
+│   │   │   ├── Analytics/
+│   │   │   └── Settings/
+│   │   │
+│   │   ├── components/common/            # Shared components
+│   │   ├── services/                     # API clients
+│   │   ├── hooks/                        # Custom React hooks
+│   │   ├── utils/
+│   │   ├── App.jsx
+│   │   └── main.jsx
 │   │
 │   ├── public/
-│   ├── index.html
 │   ├── package.json
-│   ├── tsconfig.json
-│   ├── vite.config.ts
+│   ├── vite.config.js
 │   └── tailwind.config.js
 │
-├── docker/
-│   ├── docker-compose.yml              # All services
-│   ├── opensearch/
-│   │   └── opensearch.yml
-│   ├── minio/
-│   │   └── minio-init.sh
-│   └── ollama/
-│       └── Modelfile
 │
-├── docs/
-│   ├── PROJECT_DOCUMENTATION_BASIC.md
-│   ├── DATA_PROCESSING_PIPELINE.md
-│   ├── PROJECT_LIMITATIONS_AND_CONSTRAINTS.md
-│   ├── SYSTEM_REQUIREMENTS_AND_CAPABILITIES.md
-│   └── FINAL_PROJECT_SPECIFICATION.md  # (This document)
+├── poc/                                  # Proof of Concept scripts
+│   ├── 01_phone_camera.py
+│   ├── 02_yolo_detection.py
+│   ├── 03_two_camera_test.py
+│   ├── 04_opensearch_events.py
+│   └── 05_groq_rag_test.py
+│
+├── docker/
+│   ├── docker-compose.yml
+│   ├── docker-compose.dev.yml
+│   └── docker-compose.prod.yml
 │
 ├── scripts/
-│   ├── setup.sh                        # Initial setup
-│   ├── start_dev.sh                    # Start development
-│   ├── download_models.py              # Download AI models
-│   └── test_pipeline.py                # Test detection pipeline
+│   ├── setup.sh
+│   ├── start_dev.sh
+│   ├── download_models.sh
+│   └── seed_data.sh
+│
+├── tests/
+│   ├── unit/
+│   │   ├── backend/
+│   │   └── intelligence/
+│   └── integration/
+│
+├── docs/
+│   ├── ARCHITECTURE.md
+│   ├── API.md
+│   └── SETUP.md
 │
 ├── .env.example
 ├── .gitignore
-├── README.md
-└── LICENSE
+└── README.md
 ```
+
+### 10.2 Team Assignment
+
+| Service | Owner | Port | Responsibility |
+|---------|-------|------|----------------|
+| `services/backend/` | Team Member 1 | 8000 | Cameras, AI, Events, Zones, Faces |
+| `services/intelligence-service/` | Team Member 2 | 8001 | LLM, RAG, Chat, Reports, MCP |
+| `frontend/` | Team Member 3 | 3000 | React UI, Pages, Components |
 
 ---
 
@@ -1901,8 +2009,8 @@ netra-ai/
 
 ### Phase 1: Core AI Pipeline (Week 1-2)
 - [ ] Project structure setup
-- [ ] YOLOv10n detector implementation
-- [ ] DeepSORT tracker integration
+- [ ] YOLOv8n detector implementation
+- [ ] ByteTrack tracker integration
 - [ ] Track state management
 - [ ] Basic event generation (entry/exit/snapshot)
 - [ ] JSONL logging
@@ -1992,9 +2100,9 @@ LLM_MODEL=llama3.2:3b
 EMBEDDING_MODEL=nomic-embed-text
 
 # AI Models
-YOLO_MODEL_PATH=models/yolov10n.pt
-DEEPSORT_MODEL_PATH=models/deep_sort/ckpt.t7
+YOLO_MODEL_PATH=models/yolov8n.pt
 FACE_MODEL_NAME=buffalo_l
+# ByteTrack is in supervision library (no model path needed)
 
 # Face Recognition
 FACE_SIMILARITY_THRESHOLD=0.50
