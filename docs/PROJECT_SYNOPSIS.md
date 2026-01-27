@@ -1,306 +1,303 @@
-# Project Synopsis
-## Netra.AI (नेत्र.AI) - AI-Powered Smart Surveillance System
-
-**Version:** 2.0 (Updated)
-**Last Updated:** January 2026
-**Status:** Final Specification Ready
+# PROJECT SYNOPSIS
 
 ---
 
-## Project Information
+**Project Title:** Drishti: Real-time Object Tracking and Conversational AI for Intelligent Video Surveillance
+
+**Academic Year:** 2025-2026
+
+**Degree:** B.Tech Final Year Project
+
+**Department:** Computer Science & Engineering
+
+---
+
+## Table of Contents
+
+1. [Introduction](#1-introduction)
+2. [Literature Survey](#2-literature-survey)
+3. [Problem Statement](#3-problem-statement)
+4. [Objectives of the Project](#4-objectives-of-the-project)
+5. [Design and Block Diagram](#5-design-and-block-diagram)
+6. [Expected Results and Discussion](#6-expected-results-and-discussion)
+7. [Work Plan](#7-work-plan)
+8. [References](#8-references)
+
+---
+
+## 1. Introduction
+
+### 1.1 Project Overview
+
+**Drishti** (दृष्टि - meaning "vision" or "sight" in Sanskrit) is an AI-powered intelligent surveillance system that combines real-time object detection and tracking with conversational AI capabilities. The system transforms traditional CCTV infrastructure into an interactive security assistant that users can query using natural language.
+
+### 1.2 The Core Innovation
+
+Instead of monitoring multiple dashboards or scrolling through hours of footage, users can simply ask questions like:
+- *"Show me when someone entered the restricted area today"*
+- *"Are there any people near the main gate right now?"*
+- *"What triggered the alert at 2 AM?"*
+
+The system provides instant, contextual answers through a ChatGPT-like conversational interface.
+
+### 1.3 Key Capabilities
+
+| Capability | Description |
+|------------|-------------|
+| **Live Monitoring** | Ask questions about what's happening NOW across all cameras |
+| **Historical Search** | Natural language queries for recorded events |
+| **Proactive Alerts** | AI notifies of unusual activities with context |
+| **Multi-Turn Dialogue** | Follow-up questions like "Show me more details" or "What happened before that?" |
+| **Face Recognition** | Identify known individuals and track their movements |
+| **Zone Management** | Define restricted, loitering, and counting zones |
+
+### 1.4 Technology Foundation
+
+The system integrates multiple cutting-edge technologies:
+- **YOLOv8 + ByteTrack** for real-time detection and tracking
+- **InsightFace + FAISS** for face recognition
+- **Local LLM (Groq/Ollama)** for conversational AI
+- **RAG Pipeline (ChromaDB)** for semantic search
+- **FastAPI + React** for backend and frontend
+- **OpenSearch + MinIO** for event storage and media
+
+### 1.5 Privacy-First Approach
+
+Drishti processes all video data locally on-premises. No footage or detection data is sent to external cloud services, ensuring compliance with GDPR and DPDP Act 2023.
+
+---
+
+## 2. Literature Survey
+
+### Survey 1: Intelligence Video Surveillance Using Deep Learning
 
 | Field | Details |
 |-------|---------|
-| **Academic Year** | 2025-2026 |
-| **Degree** | B.Tech Final Year Project |
-| **Department** | Computer Science & Engineering |
-| **Project Type** | AI + Computer Vision + Real-time Systems |
+| **Authors** | A.B. Pawar, S.R. Sakhare |
+| **Year** | 2024 |
+| **Venue** | International Journal of Advanced Research in Science, Vol. 11, No. 5 |
+
+**Summary:** Introduces TAC-Net framework for anomaly detection using contrastive learning, achieving 92.3% accuracy. CNN-RNN hybrid architectures outperform traditional methods by 35%.
+
+**Gap Identified:** Focuses entirely on automated detection and alerting. No natural language interface for operators. Outputs only to traditional dashboards with no conversational capability.
 
 ---
 
-## 1. Project Title
+### Survey 2: YOLOv10: Real-Time End-to-End Object Detection
 
-**"Netra.AI (नेत्र.AI): Intelligent Surveillance System with Face Recognition, Zone Management & Natural Language Interface"**
+| Field | Details |
+|-------|---------|
+| **Authors** | A. Wang, et al. |
+| **Year** | 2024 |
+| **Venue** | NeurIPS 2024 (Conference on Neural Information Processing Systems) |
 
-*"Netra" (नेत्र) means "The Eye" in Sanskrit - Intelligent Eyes for Modern Security*
+**Summary:** Eliminates NMS bottleneck, reducing post-processing latency by 46%. Achieves 30+ FPS on edge devices while maintaining 99.2% accuracy of YOLOv9.
+
+**Gap Identified:** Only detects objects, cannot explain or answer questions about detections. No semantic understanding of "why" something was detected. No integration with language models.
 
 ---
 
-## 2. Project Tagline
+### Survey 3: Deep Learning-Based Anomaly Detection in Video Surveillance
 
-> **"Ask Your Cameras in Plain English - Get Instant Answers, Not Hours of Playback"**
+| Field | Details |
+|-------|---------|
+| **Authors** | H.T. Duong, et al. |
+| **Year** | 2023 |
+| **Venue** | IEEE Access |
+
+**Summary:** Achieves 94.2% accuracy in detecting unusual behaviors. Deep learning models outperform rule-based systems for real-time anomaly detection.
+
+**Gap Identified:** Alerts sent as notifications only (one-way communication). No interactive Q&A about anomalies. Cannot ask follow-up questions like "What happened before this?" Operators must manually review footage after alert.
+
+---
+
+### Survey 4: Natural Language Search in Video Surveillance
+
+| Field | Details |
+|-------|---------|
+| **Authors** | CheckVideo Industry Report |
+| **Year** | 2025 |
+| **Venue** | CheckVideo Industry Report |
+
+**Summary:** Natural language search for archived footage reduces search time from hours to minutes. Users can search with queries like "red car in parking lot".
+
+**Gap Identified:** Only works on recorded/archived videos, not live feeds. No real-time conversational monitoring. Cannot ask questions about what's happening "right now". Limited to simple search, not multi-turn dialogue.
+
+---
+
+### Survey 5: Privacy-Preserving AI Video Surveillance with Edge Intelligence
+
+| Field | Details |
+|-------|---------|
+| **Authors** | Fluendo Research |
+| **Year** | 2025 |
+| **Venue** | Fluendo Technical Blog |
+
+**Summary:** Local AI processing protects privacy (GDPR compliant). Edge computing reduces bandwidth and cloud costs. Sensitive data never leaves premises.
+
+**Gap Identified:** Still uses traditional dashboards for monitoring. No conversational interface for accessing local data. Requires technical knowledge to query processed data.
+
+---
+
+### Survey 6: VideoRAG: Chat with Your Videos
+
+| Field | Details |
+|-------|---------|
+| **Authors** | HKU Data Science Lab |
+| **Year** | 2025 |
+| **Venue** | arXiv Preprint |
+
+**Summary:** RAG framework for extremely long-context videos (2+ hours). Handles videos up to 4 hours long with 94% query accuracy.
+
+**Gap Identified:** Focuses on pre-recorded, long-form videos (movies, lectures). Does not handle live data streams or real-time detection logs that update continuously.
+
+---
+
+### Research Gap Summary
+
+| Feature | Existing Systems | Drishti |
+|---------|-----------------|---------|
+| Real-Time Detection | Yes | Yes |
+| Anomaly Alerts | Yes | Yes |
+| Privacy (Local AI) | Some Systems | Yes |
+| Natural Language Search | Archives Only | Live + Archives |
+| **Live Conversational Q&A** | **NO** | **YES** |
+| **Multi-Turn Dialogue** | **NO** | **YES** |
+| **Context-Aware Responses** | **NO** | **YES** |
 
 ---
 
 ## 3. Problem Statement
 
-### 3.1 Current Challenges in Surveillance
+### 3.1 Core Problem
 
-Traditional CCTV surveillance systems are **passive recording devices** that create massive amounts of video data but provide minimal intelligence:
+Traditional CCTV surveillance systems are passive recording devices that create massive amounts of video data but provide minimal intelligence, requiring hours of manual review to find specific incidents.
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                    PROBLEMS WITH TRADITIONAL SURVEILLANCE                    │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                              │
-│  ❌ MASSIVE STORAGE                    ❌ NO IDENTITY MANAGEMENT             │
-│  ┌─────────────────────────────┐      ┌─────────────────────────────┐       │
-│  │ 1TB+ per camera per month   │      │ Cannot identify individuals │       │
-│  │ Raw video stored 24/7       │      │ No face recognition         │       │
-│  │ 99% footage never reviewed  │      │ No cross-camera tracking    │       │
-│  └─────────────────────────────┘      └─────────────────────────────┘       │
-│                                                                              │
-│  ❌ MANUAL REVIEW BURDEN               ❌ DELAYED RESPONSE                   │
-│  ┌─────────────────────────────┐      ┌─────────────────────────────┐       │
-│  │ Hours to find one incident  │      │ Threats discovered AFTER    │       │
-│  │ Human fatigue = missed events│      │ No proactive zone alerts    │       │
-│  │ No semantic search ability  │      │ Motion detection only       │       │
-│  └─────────────────────────────┘      └─────────────────────────────┘       │
-│                                                                              │
-│  ❌ NO INTELLIGENT QUERYING            ❌ NO CONTEXT AWARENESS               │
-│  ┌─────────────────────────────┐      ┌─────────────────────────────┐       │
-│  │ Can't ask "Who came at 3PM?"│      │ Records everything but      │       │
-│  │ Must know exact timestamps  │      │ understands nothing         │       │
-│  │ No natural language support │      │ No behavioral analysis      │       │
-│  └─────────────────────────────┘      └─────────────────────────────┘       │
-│                                                                              │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
+### 3.2 Specific Problems
 
-### 3.2 Market Need
+1. **Information Overload:** Security operators monitor 10-20 camera feeds simultaneously while only being able to effectively watch 4-6 cameras at once, leading to 95% of footage never being reviewed.
 
-Organizations need surveillance systems that are:
+2. **Complex Interfaces:** Video Management Systems require extensive technical training and 20-40 minutes per incident for manual footage search.
 
-| Need | Current State | Required State |
-|------|---------------|----------------|
-| **Storage** | 1TB/camera/month | <50GB/camera/month |
-| **Search** | Manual timestamp-based | Natural language queries |
-| **Alerts** | Motion-only, post-incident | Real-time zone violations |
-| **Identity** | None | Face recognition + tracking |
-| **Intelligence** | Passive recording | Context-aware AI analysis |
+3. **One-Way Communication:** Systems only send alerts without context. Users cannot ask "Why was this flagged?" or request follow-up information.
+
+4. **Storage Inefficiency:** Traditional systems store 1TB+ per camera per month with 99% of footage never analyzed.
+
+5. **Delayed Response:** Threats are discovered only after incidents occur due to lack of real-time intelligent analysis.
+
+6. **Privacy Concerns:** Cloud-based AI systems expose sensitive footage to third parties, creating GDPR/DPDP compliance challenges.
 
 ---
 
-## 4. Proposed Solution
+## 4. Objectives of the Project
 
-### 4.1 System Overview
+### Objective 1: Real-Time Object Detection and Tracking
 
-**Netra.AI** transforms passive CCTV into an intelligent security assistant by combining:
+Implement YOLOv8 object detection with ByteTrack for persistent tracking across frames. The system will achieve 20-30 FPS processing, support 80 COCO object classes, and maintain >90% detection accuracy on standard benchmarks.
 
-1. **Real-Time AI Detection & Tracking** (YOLOv8 + ByteTrack)
-2. **Face Recognition System** (InsightFace + FAISS)
-3. **Zone-Based Security Alerts** (Restricted/Loitering/Counting zones)
-4. **Track-Based Efficient Storage** (99.5% storage reduction)
-5. **Natural Language Interface** (LLM + RAG)
-6. **Posture Detection** (MediaPipe for fall detection)
+### Objective 2: Face Recognition System
 
-### 4.2 Core Innovation: Track-Based Storage
+Deploy InsightFace buffalo_l model for face detection and embedding extraction. Build FAISS index for fast 512-dimensional similarity search with configurable threshold (default 0.50). Support face registration workflow and real-time identification.
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                       TRACK-BASED STORAGE INNOVATION                         │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                              │
-│  TRADITIONAL APPROACH:                                                       │
-│  ┌─────────────────────────────────────────────────────────────────────┐    │
-│  │  30 frames/sec × 3600 sec = 108,000 frames/hour                     │    │
-│  │  24 hours × 108,000 = 2,592,000 frames/day                          │    │
-│  │  ~30 GB per camera per day                                          │    │
-│  └─────────────────────────────────────────────────────────────────────┘    │
-│                                                                              │
-│  NETRA.AI APPROACH:                                                         │
-│  ┌─────────────────────────────────────────────────────────────────────┐    │
-│  │  Store ONLY meaningful events:                                       │    │
-│  │                                                                      │    │
-│  │  • track_entry      → Object first appears                          │    │
-│  │  • track_exit       → Object leaves view                            │    │
-│  │  • track_snapshot   → Periodic update (every 10 sec)                │    │
-│  │  • zone_violation   → Entry into restricted zone                    │    │
-│  │  • loitering        → Exceeded time threshold                       │    │
-│  │  • face_recognized  → Known face identified                         │    │
-│  │  • face_unknown     → Unknown face detected                         │    │
-│  │  • anomaly          → Fall detection, stationary object             │    │
-│  │                                                                      │    │
-│  │  Result: ~100-500 events/day instead of 2.5M frames                 │    │
-│  └─────────────────────────────────────────────────────────────────────┘    │
-│                                                                              │
-│  STORAGE COMPARISON:                                                        │
-│  ┌─────────────────────────────────────────────────────────────────────┐    │
-│  │  Traditional:  30 GB/camera/day                                     │    │
-│  │  Netra.AI:     50-100 MB/camera/day (events + clips)               │    │
-│  │  Reduction:    99.5%+                                               │    │
-│  └─────────────────────────────────────────────────────────────────────┘    │
-│                                                                              │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
+### Objective 3: Zone-Based Security Alerts
 
-### 4.3 Solution Comparison
+Enable polygon-based zone definition on camera feeds through an interactive editor. Implement three zone types:
+- **Restricted Zones:** Immediate alerts on any entry
+- **Loitering Zones:** Alerts after configurable time threshold
+- **Counting Zones:** Track entry/exit for occupancy analytics
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                    NETRA.AI vs TRADITIONAL SURVEILLANCE                      │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                              │
-│  Traditional CCTV                     Netra.AI                              │
-│  ───────────────────                  ───────────────────                   │
-│                                                                              │
-│  ❌ Record everything         ───▶    ✅ Store only events (99.5% less)    │
-│  ❌ Manual timestamp search   ───▶    ✅ Natural language queries          │
-│  ❌ Post-incident discovery   ───▶    ✅ Real-time zone alerts             │
-│  ❌ No identification         ───▶    ✅ Face recognition + tracking       │
-│  ❌ Motion detection only     ───▶    ✅ AI-powered event understanding    │
-│  ❌ No behavioral analysis    ───▶    ✅ Loitering & anomaly detection     │
-│  ❌ Isolated cameras          ───▶    ✅ Cross-camera person tracking      │
-│                                                                              │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
+### Objective 4: Track-Based Efficient Storage
+
+Store only meaningful events (track entry, exit, snapshots, violations) instead of raw video frames. Achieve 99.5% storage reduction compared to traditional systems. Index events in OpenSearch for fast retrieval.
+
+### Objective 5: Natural Language Chat Interface
+
+Integrate LLM (Groq API for demo, Ollama for production) with RAG pipeline using ChromaDB. Enable multi-turn conversational queries with context retention. Support queries about both live feeds and historical events.
+
+### Objective 6: User-Friendly Dashboard
+
+Build React frontend with:
+- Live camera feed grid with detection overlays
+- Zone editor with polygon drawing capability
+- Event timeline and search interface
+- Conversational chat panel
+- Face management and analytics pages
 
 ---
 
-## 5. System Architecture
+## 5. Design and Block Diagram
 
-### 5.1 Architecture Approach
-
-**Microservice Architecture** (Recommended for team development):
+### 5.1 System Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                    NETRA.AI MICROSERVICE ARCHITECTURE                        │
+│                      DRISHTI SYSTEM ARCHITECTURE                             │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │                                                                              │
-│  ┌──────────────┐         ┌──────────────────────┐                          │
-│  │   Frontend   │  REST   │    Main Backend      │                          │
-│  │   (React)    │────────▶│    (Port 8000)       │                          │
-│  │   Port 3000  │         │                      │                          │
-│  └──────────────┘         │  • Cameras API       │                          │
-│                           │  • Events API        │                          │
-│                           │  • Zones API         │                          │
-│                           │  • Faces API         │                          │
-│                           │  • Chat API ─────────┼──┐                       │
-│                           │  • AI Pipeline       │  │                       │
-│                           └──────────────────────┘  │ Internal REST         │
-│                                      │              │                       │
-│                                      │              ▼                       │
-│                           ┌──────────▼──────────────────────────┐          │
-│                           │      Intelligence Service           │          │
-│                           │         (Port 8001)                 │          │
-│                           │                                     │          │
-│                           │  • LLM Client (Groq/Ollama)        │          │
-│                           │  • RAG Pipeline                     │          │
-│                           │  • Report Generation                │          │
-│                           │  • MCP Tools                        │          │
-│                           └─────────────────────────────────────┘          │
-│                                                                              │
-│  BENEFITS:                                                                  │
-│  ✓ Team members can work independently                                     │
-│  ✓ Intelligence service can scale separately                               │
-│  ✓ Easy to swap LLM providers (Groq ↔ Ollama)                             │
-│  ✓ Frontend talks to single backend (simpler)                              │
-│                                                                              │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
-
-*Note: A monolithic approach (single backend) is also viable for simpler deployments.*
-
-### 5.2 System Components
-
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                         NETRA.AI SYSTEM ARCHITECTURE                         │
+│                           PRESENTATION LAYER                                 │
+│  ┌───────────────────────────────────────────────────────────────────────┐  │
+│  │                     DRISHTI DASHBOARD (React + JSX)                    │  │
+│  │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌───────────┐  │  │
+│  │  │  Live Feeds  │  │    Zone      │  │   Events &   │  │  Drishti  │  │  │
+│  │  │  Camera Grid │  │   Editor     │  │   Timeline   │  │   Chat    │  │  │
+│  │  └──────────────┘  └──────────────┘  └──────────────┘  └───────────┘  │  │
+│  │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌───────────┐  │  │
+│  │  │    Face      │  │   Alerts     │  │  Analytics   │  │  Settings │  │  │
+│  │  │   Manager    │  │   Panel      │  │   Reports    │  │           │  │  │
+│  │  └──────────────┘  └──────────────┘  └──────────────┘  └───────────┘  │  │
+│  └───────────────────────────────────────────────────────────────────────┘  │
+│                              │ SSE + REST API                               │
+│                              ▼                                               │
 ├─────────────────────────────────────────────────────────────────────────────┤
+│                           APPLICATION LAYER                                  │
+│  ┌───────────────────────────────────────────────────────────────────────┐  │
+│  │                  MAIN BACKEND (FastAPI - Port 8000)                    │  │
+│  │  ┌──────────────────────────────────────────────────────────────────┐ │  │
+│  │  │  API Endpoints: /cameras, /events, /zones, /faces, /chat         │ │  │
+│  │  └──────────────────────────────────────────────────────────────────┘ │  │
+│  │  ┌────────────────────┐  ┌────────────────────┐  ┌─────────────────┐  │  │
+│  │  │ Camera Process     │  │  Event Stream      │  │  Background     │  │  │
+│  │  │ Manager            │  │  Manager (SSE)     │  │  Workers        │  │  │
+│  │  └────────────────────┘  └────────────────────┘  └─────────────────┘  │  │
+│  └───────────────────────────────────────────────────────────────────────┘  │
+│                              │ Internal REST                                │
+│                              ▼                                               │
+│  ┌───────────────────────────────────────────────────────────────────────┐  │
+│  │              INTELLIGENCE SERVICE (Port 8001)                          │  │
+│  │  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────────┐   │  │
+│  │  │  LLM Client     │  │  RAG Pipeline   │  │  MCP Tools          │   │  │
+│  │  │  (Groq/Ollama)  │  │  (ChromaDB)     │  │  (Query/Search)     │   │  │
+│  │  └─────────────────┘  └─────────────────┘  └─────────────────────┘   │  │
+│  └───────────────────────────────────────────────────────────────────────┘  │
 │                                                                              │
-│                           ┌─────────────────────┐                           │
-│                           │   NETRA DASHBOARD   │                           │
-│                           │     (React + JSX)    │                          │
-│                           │                     │                           │
-│                           │  • Live Camera Grid │                           │
-│                           │  • Event Timeline   │                           │
-│                           │  • Zone Editor      │                           │
-│                           │  • Face Manager     │                           │
-│                           │  • Netra Chat (LLM) │                           │
-│                           │  • Alert Panel      │                           │
-│                           └──────────┬──────────┘                           │
-│                                      │                                       │
-│                           SSE (Events) + REST API                           │
-│                                      │                                       │
-│                           ┌──────────▼──────────┐                           │
-│                           │   NETRA API SERVER  │                           │
-│                           │     (FastAPI)       │                           │
-│                           │                     │                           │
-│                           │ /api/netra/cameras  │                           │
-│                           │ /api/netra/events   │                           │
-│                           │ /api/netra/zones    │                           │
-│                           │ /api/netra/faces    │                           │
-│                           │ /api/netra/chat     │                           │
-│                           └──────────┬──────────┘                           │
-│                                      │                                       │
-│               ┌──────────────────────┼──────────────────────┐               │
-│               │                      │                      │               │
-│               ▼                      ▼                      ▼               │
-│  ┌────────────────────┐  ┌────────────────────┐  ┌────────────────────┐    │
-│  │ CAMERA PROCESS 1   │  │ CAMERA PROCESS 2   │  │ CAMERA PROCESS N   │    │
-│  │                    │  │                    │  │                    │    │
-│  │ ┌────────────────┐ │  │ ┌────────────────┐ │  │ ┌────────────────┐ │    │
-│  │ │   YOLOv8n     │ │  │ │   YOLOv8n     │ │  │ │   YOLOv8n     │ │    │
-│  │ │   (Detector)   │ │  │ │   (Detector)   │ │  │ │   (Detector)   │ │    │
-│  │ └───────┬────────┘ │  │ └───────┬────────┘ │  │ └───────┬────────┘ │    │
-│  │         ▼          │  │         ▼          │  │         ▼          │    │
-│  │ ┌────────────────┐ │  │ ┌────────────────┐ │  │ ┌────────────────┐ │    │
-│  │ │   ByteTrack     │ │  │ │   ByteTrack     │ │  │ │   ByteTrack     │ │    │
-│  │ │   (Tracker)    │ │  │ │   (Tracker)    │ │  │ │   (Tracker)    │ │    │
-│  │ └───────┬────────┘ │  │ └───────┬────────┘ │  │ └───────┬────────┘ │    │
-│  │         ▼          │  │         ▼          │  │         ▼          │    │
-│  │ ┌────────────────┐ │  │ ┌────────────────┐ │  │ ┌────────────────┐ │    │
-│  │ │  InsightFace   │ │  │ │  InsightFace   │ │  │ │  InsightFace   │ │    │
-│  │ │  (Face Recog)  │ │  │ │  (Face Recog)  │ │  │ │  (Face Recog)  │ │    │
-│  │ └───────┬────────┘ │  │ └───────┬────────┘ │  │ └───────┬────────┘ │    │
-│  │         ▼          │  │         ▼          │  │         ▼          │    │
-│  │ ┌────────────────┐ │  │ ┌────────────────┐ │  │ ┌────────────────┐ │    │
-│  │ │  Zone Checker  │ │  │ │  Zone Checker  │ │  │ │  Zone Checker  │ │    │
-│  │ │  + Pose Detect │ │  │ │  + Pose Detect │ │  │ │  + Pose Detect │ │    │
-│  │ └────────────────┘ │  │ └────────────────┘ │  │ └────────────────┘ │    │
-│  └─────────┬──────────┘  └─────────┬──────────┘  └─────────┬──────────┘    │
-│            │                       │                       │                │
-│            └───────────────────────┼───────────────────────┘                │
-│                                    │                                        │
-│                                    ▼                                        │
-│                    ┌───────────────────────────────┐                        │
-│                    │      EVENT AGGREGATOR         │                        │
-│                    │  + Natural Language Generator │                        │
-│                    └───────────────┬───────────────┘                        │
-│                                    │                                        │
-│          ┌─────────────────────────┼─────────────────────────┐             │
-│          │                         │                         │             │
-│          ▼                         ▼                         ▼             │
-│  ┌───────────────┐         ┌───────────────┐         ┌───────────────┐     │
-│  │  OPENSEARCH   │         │   CHROMADB    │         │     MINIO     │     │
-│  │               │         │               │         │               │     │
-│  │ netra_events  │         │ event_vectors │         │ camera-clips  │     │
-│  │ netra_tracks  │         │ face_vectors  │         │ face-images   │     │
-│  │ netra_zones   │         │               │         │ snapshots     │     │
-│  │ netra_faces   │         │               │         │               │     │
-│  └───────┬───────┘         └───────┬───────┘         └───────────────┘     │
-│          │                         │                                        │
-│          └─────────────────────────┘                                        │
-│                         │                                                   │
-│                         ▼                                                   │
-│          ┌───────────────────────────────────┐                             │
-│          │      LLM SERVICE (Ollama)         │                             │
-│          │                                   │                             │
-│          │  Model: Llama 3.2 (3B)           │                             │
-│          │  Embeddings: nomic-embed-text     │                             │
-│          │  RAG: ChromaDB retrieval          │                             │
-│          │  MCP Tools: Query cameras/events  │                             │
-│          └───────────────────────────────────┘                             │
-│                                                                             │
 ├─────────────────────────────────────────────────────────────────────────────┤
-│                              INPUT SOURCES                                  │
-│                                                                             │
-│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐       │
-│  │ RTSP Camera │  │ USB Webcam  │  │ IP Camera   │  │ Video File  │       │
-│  │  (NVR/DVR)  │  │  (Local)    │  │  (HTTP)     │  │  (Testing)  │       │
-│  └─────────────┘  └─────────────┘  └─────────────┘  └─────────────┘       │
-│                                                                             │
+│                              AI/ML LAYER                                     │
+│  ┌───────────────────────────────────────────────────────────────────────┐  │
+│  │            DRISHTI AI PROCESSOR (Per Camera Subprocess)                │  │
+│  │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  │  │
+│  │  │  YOLOv8n    │  │  ByteTrack  │  │ InsightFace │  │  MediaPipe  │  │  │
+│  │  │  Detector   │  │  Tracker    │  │ + FAISS     │  │  Posture    │  │  │
+│  │  └─────────────┘  └─────────────┘  └─────────────┘  └─────────────┘  │  │
+│  │                            │                                          │  │
+│  │                            ▼                                          │  │
+│  │  ┌────────────────────────────────────────────────────────────────┐  │  │
+│  │  │  Zone Checker + Track State Manager + Event Generator          │  │  │
+│  │  └────────────────────────────────────────────────────────────────┘  │  │
+│  └───────────────────────────────────────────────────────────────────────┘  │
+│                                                                              │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                              DATA LAYER                                      │
+│  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐  ┌────────┐ │
+│  │   OPENSEARCH    │  │    CHROMADB     │  │     MINIO       │  │ REDIS  │ │
+│  │   (Events)      │  │   (Vectors)     │  │   (Media)       │  │ (Cache)│ │
+│  └─────────────────┘  └─────────────────┘  └─────────────────┘  └────────┘ │
+│                                                                              │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                              INPUT LAYER                                     │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐        │
+│  │  RTSP Cam   │  │  USB Webcam │  │  IP Camera  │  │  Video File │        │
+│  │  (NVR/DVR)  │  │  (Local)    │  │  (HTTP)     │  │  (Testing)  │        │
+│  └─────────────┘  └─────────────┘  └─────────────┘  └─────────────┘        │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -308,733 +305,336 @@ Organizations need surveillance systems that are:
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                        NETRA DATA FLOW PIPELINE                              │
+│                       DRISHTI DATA FLOW PIPELINE                             │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │                                                                              │
 │  STAGE 1: FRAME CAPTURE                                                     │
 │  ┌─────────────────────────────────────────────────────────────────────┐    │
 │  │  Video Source ──▶ Frame Extractor ──▶ Preprocessor                  │    │
-│  │  Output: RGB Frame (640x480+), 30 FPS capture                       │    │
+│  │  Output: RGB Frame (640x480+), 30 FPS capture rate                  │    │
 │  └─────────────────────────────────────────────────────────────────────┘    │
 │                                      │                                       │
 │                                      ▼                                       │
-│  STAGE 2: OBJECT DETECTION (YOLOv8)                                        │
+│  STAGE 2: OBJECT DETECTION                                                  │
 │  ┌─────────────────────────────────────────────────────────────────────┐    │
-│  │  Input:  Preprocessed frame                                         │    │
-│  │  Model:  YOLOv8n.pt (6MB, NMS-free)                               │    │
-│  │  Output: [{bbox, class_name, class_id, confidence}, ...]           │    │
-│  │  Classes: 80 COCO classes (person, car, bag, etc.)                 │    │
+│  │  Model: YOLOv8n.pt (6MB, 80 COCO classes)                           │    │
+│  │  Output: [{bbox, class_name, class_id, confidence}, ...]            │    │
 │  └─────────────────────────────────────────────────────────────────────┘    │
 │                                      │                                       │
 │                                      ▼                                       │
-│  STAGE 3: OBJECT TRACKING (ByteTrack)                                        │
+│  STAGE 3: OBJECT TRACKING                                                   │
 │  ┌─────────────────────────────────────────────────────────────────────┐    │
-│  │  Input:  Detections from YOLO                                       │    │
-│  │  Model:  ByteTrack (25MB appearance model)                          │    │
-│  │  Output: [{track_id, bbox, class, velocity, age}, ...]             │    │
-│  │                                                                      │    │
-│  │  Key Features:                                                       │    │
-│  │  • Persistent IDs across frames                                     │    │
-│  │  • Re-identification after occlusion                                │    │
-│  │  • Motion prediction (Kalman filter)                                │    │
+│  │  Algorithm: ByteTrack (via supervision library)                     │    │
+│  │  Output: [{track_id, bbox, velocity, age}, ...] - Persistent IDs    │    │
 │  └─────────────────────────────────────────────────────────────────────┘    │
 │                                      │                                       │
 │                    ┌─────────────────┴─────────────────┐                    │
-│                    │                                   │                    │
 │                    ▼                                   ▼                    │
-│  STAGE 4a: FACE RECOGNITION              STAGE 4b: POSTURE DETECTION       │
-│  ┌──────────────────────────────┐       ┌──────────────────────────────┐   │
-│  │  (Only for class="person")   │       │  (Only for class="person")   │   │
-│  │                              │       │                              │   │
-│  │  Model: InsightFace buffalo_l│       │  Model: MediaPipe Pose       │   │
-│  │  Index: FAISS (512-dim)      │       │                              │   │
-│  │  Threshold: 0.50 similarity  │       │  Detectable:                 │   │
-│  │                              │       │  • Standing, Sitting         │   │
-│  │  Output:                     │       │  • Walking, Running          │   │
-│  │  • face_id (if known)        │       │  • Fallen (ANOMALY)          │   │
-│  │  • name                      │       │  • Crouching (suspicious)    │   │
-│  │  • similarity score          │       │                              │   │
-│  │  • is_known: true/false      │       │  Output: posture, landmarks  │   │
-│  └──────────────────────────────┘       └──────────────────────────────┘   │
+│  STAGE 4a: FACE RECOGNITION            STAGE 4b: POSTURE DETECTION          │
+│  ┌──────────────────────────────┐     ┌──────────────────────────────┐     │
+│  │ Model: InsightFace buffalo_l │     │ Model: MediaPipe Pose        │     │
+│  │ Index: FAISS (512-dim)       │     │ Detects: Standing, Sitting,  │     │
+│  │ Output: face_id, name,       │     │ Walking, Running, Fallen     │     │
+│  │         similarity, is_known │     │                              │     │
+│  └──────────────────────────────┘     └──────────────────────────────┘     │
 │                    │                                   │                    │
 │                    └─────────────────┬─────────────────┘                    │
 │                                      ▼                                       │
 │  STAGE 5: ZONE CHECKING                                                     │
 │  ┌─────────────────────────────────────────────────────────────────────┐    │
-│  │  For each track, check against defined zones:                       │    │
-│  │                                                                      │    │
-│  │  🔴 RESTRICTED ZONE                                                  │    │
-│  │     • Immediate alert on ANY entry                                  │    │
-│  │     • Severity: 9/10 (Critical)                                     │    │
-│  │     • Use: Server rooms, vaults, emergency exits                    │    │
-│  │                                                                      │    │
-│  │  🟠 LOITERING ZONE                                                   │    │
-│  │     • Alert after threshold time (e.g., 30 seconds)                 │    │
-│  │     • Severity: 5/10 (Warning)                                      │    │
-│  │     • Use: Entrances, ATMs, parking lots                            │    │
-│  │                                                                      │    │
-│  │  🟢 COUNTING ZONE                                                    │    │
-│  │     • Track entry/exit for analytics                                │    │
-│  │     • Severity: 2/10 (Info)                                         │    │
-│  │     • Use: Room occupancy, foot traffic                             │    │
-│  │                                                                      │    │
-│  │  Algorithm: Point-in-polygon (Ray casting)                          │    │
+│  │  Zone Types & Severity:                                             │    │
+│  │  • RESTRICTED: Immediate alert (Severity 9/10)                     │    │
+│  │  • LOITERING: Alert after threshold time (Severity 5/10)           │    │
+│  │  • COUNTING: Track entry/exit for analytics (Severity 2/10)        │    │
+│  │  Algorithm: Point-in-polygon (track center vs zone polygon)        │    │
 │  └─────────────────────────────────────────────────────────────────────┘    │
 │                                      │                                       │
 │                                      ▼                                       │
 │  STAGE 6: EVENT GENERATION                                                  │
 │  ┌─────────────────────────────────────────────────────────────────────┐    │
-│  │  Track State Manager determines what events to emit:                │    │
-│  │                                                                      │    │
-│  │  ┌────────────────────┬────────────────────────────────────────────┐│    │
-│  │  │ EVENT TYPE         │ TRIGGER CONDITION                         ││    │
-│  │  ├────────────────────┼────────────────────────────────────────────┤│    │
-│  │  │ track_entry        │ New track_id first confirmed              ││    │
-│  │  │ track_exit         │ Track missing for >1 second               ││    │
-│  │  │ track_snapshot     │ Every 10 seconds for active tracks        ││    │
-│  │  │ zone_violation     │ Entry into restricted zone                ││    │
-│  │  │ loitering          │ Exceeded loitering threshold              ││    │
-│  │  │ face_recognized    │ Known face identified                     ││    │
-│  │  │ face_unknown       │ Unknown face detected                     ││    │
-│  │  │ anomaly            │ Fall detected, extended stationary        ││    │
-│  │  └────────────────────┴────────────────────────────────────────────┘│    │
+│  │  Event Types:                                                       │    │
+│  │  • track_entry     - New track first confirmed                     │    │
+│  │  • track_exit      - Track missing for >1 second                   │    │
+│  │  • track_snapshot  - Periodic update (every 10 seconds)            │    │
+│  │  • zone_violation  - Entry into restricted zone                    │    │
+│  │  • loitering       - Exceeded time threshold in zone               │    │
+│  │  • face_recognized - Known face identified                         │    │
+│  │  • face_unknown    - Unknown face detected                         │    │
+│  │  • anomaly         - Fall detected, extended stationary            │    │
 │  └─────────────────────────────────────────────────────────────────────┘    │
 │                                      │                                       │
 │                                      ▼                                       │
 │  STAGE 7: NATURAL LANGUAGE DESCRIPTION                                      │
 │  ┌─────────────────────────────────────────────────────────────────────┐    │
-│  │  Each event gets a human-readable description for LLM/RAG:          │    │
-│  │                                                                      │    │
-│  │  Examples:                                                          │    │
+│  │  Each event gets human-readable description for LLM/RAG:            │    │
 │  │  • "John Doe entered the lobby at 14:30 through main entrance"     │    │
 │  │  • "Unknown person detected in server room (RESTRICTED ZONE)"      │    │
-│  │  • "Person loitering in parking lot for 45 seconds"                │    │
-│  │  • "Person fell down near exit door at 15:22"                      │    │
+│  │  • "Person has been loitering in parking lot for 45 seconds"       │    │
 │  └─────────────────────────────────────────────────────────────────────┘    │
 │                                      │                                       │
 │                                      ▼                                       │
 │  STAGE 8: STORAGE & STREAMING                                               │
 │  ┌─────────────────────────────────────────────────────────────────────┐    │
-│  │                                                                      │    │
 │  │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌───────────┐  │    │
-│  │  │ OpenSearch  │  │  ChromaDB   │  │    MinIO    │  │    SSE    │  │    │
-│  │  │             │  │             │  │             │  │  Stream   │  │    │
-│  │  │ Full event  │  │ Event       │  │ Video clips │  │           │  │    │
-│  │  │ documents   │  │ embeddings  │  │ Face images │  │ Real-time │  │    │
-│  │  │ (searchable)│  │ (semantic)  │  │ Snapshots   │  │ to UI     │  │    │
+│  │  │ OpenSearch  │  │  ChromaDB   │  │   MinIO     │  │   SSE     │  │    │
+│  │  │ (Events)    │  │ (Vectors)   │  │ (Media)     │  │ (Stream)  │  │    │
 │  │  └─────────────┘  └─────────────┘  └─────────────┘  └───────────┘  │    │
-│  │                                                                      │    │
 │  └─────────────────────────────────────────────────────────────────────┘    │
 │                                                                              │
 └─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 5.3 Conversational Query Flow
+
+```
+User Query: "Show me all people in the last hour"
+       │
+       ▼
+1. WebSocket ──▶ FastAPI Backend
+       │
+       ▼
+2. Conversation Manager:
+   • Parse intent: "historical_query"
+   • Extract entities: class="person", time="last 1 hour"
+       │
+       ▼
+3. RAG Engine:
+   • Generate embedding of query
+   • Search vector DB for semantically similar events
+   • Retrieve detection logs from OpenSearch
+       │
+       ▼
+4. MCP Server:
+   • Provide tools: get_detections(class, time_range)
+   • LLM calls tool with parameters
+       │
+       ▼
+5. Local LLM (Groq/Ollama):
+   • Receives: Query + Retrieved Data + Available Tools
+   • Generates: Natural language response + Data payload
+       │
+       ▼
+6. Format Response:
+   • Text: "I found 8 people detected in the last hour..."
+   • Data: [list of detection events with timestamps]
+   • Images: Thumbnail previews
+       │
+       ▼
+7. WebSocket ──▶ React Dashboard
+       │
+       ▼
+User sees: Chat message + Visual timeline + Thumbnails
 ```
 
 ---
 
-## 6. Key Features
+## 6. Expected Results and Discussion
 
-### 6.1 Real-Time Detection & Tracking
+### 6.1 Dashboard Interface
 
+The system will provide a comprehensive React-based dashboard with the following features:
+
+| Component | Expected Functionality |
+|-----------|----------------------|
+| **Live Camera Grid** | Display 2-4 camera feeds with real-time detection boxes and confidence scores |
+| **Zone Editor** | Interactive polygon drawing tool for defining restricted, loitering, and counting zones |
+| **Event Timeline** | Chronological view of all detected events with filtering by type, camera, and time |
+| **Alert Panel** | Real-time notifications for zone violations and anomalies with severity indicators |
+| **Face Manager** | Interface for registering faces, viewing recognized individuals, and managing whitelist |
+| **Analytics Page** | Statistics on traffic patterns, zone occupancy, and detection summaries |
+
+### 6.2 Conversational Chat Interface
+
+Users will be able to interact with the surveillance system through natural language:
+
+**Example Interaction:**
 ```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                      DETECTION & TRACKING SYSTEM                             │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                              │
-│  YOLOV10 OBJECT DETECTION                                                   │
-│  ┌─────────────────────────────────────────────────────────────────────┐    │
-│  │  Model: YOLOv8n (Nano)                                             │    │
-│  │  Size: ~6 MB                                                         │    │
-│  │  Classes: 80 COCO classes                                           │    │
-│  │  Architecture: NMS-free end-to-end (faster than YOLOv8)            │    │
-│  │                                                                      │    │
-│  │  Detectable Objects:                                                 │    │
-│  │  • People (person)                                                   │    │
-│  │  • Vehicles (car, truck, bus, motorcycle, bicycle)                  │    │
-│  │  • Animals (dog, cat, bird, etc.)                                   │    │
-│  │  • Objects (backpack, handbag, suitcase, cell phone, laptop)        │    │
-│  │  • Furniture (chair, couch, bed, dining table)                      │    │
-│  │                                                                      │    │
-│  │  Performance:                                                        │    │
-│  │  • GPU (RTX 3060): ~60 FPS detection only                          │    │
-│  │  • CPU (i7): ~15 FPS detection only                                 │    │
-│  └─────────────────────────────────────────────────────────────────────┘    │
-│                                                                              │
-│  BYTETRACK OBJECT TRACKING                                                  │
-│  ┌─────────────────────────────────────────────────────────────────────┐    │
-│  │  Library: supervision (sv.ByteTrack)                                │    │
-│  │  Size: Built-in (no separate model file)                            │    │
-│  │                                                                      │    │
-│  │  Configuration:                                                      │    │
-│  │  • track_activation_threshold: 0.25                                 │    │
-│  │  • lost_track_buffer: 30 frames                                     │    │
-│  │  • minimum_matching_threshold: 0.8                                  │    │
-│  │  • frame_rate: 30                                                   │    │
-│  │                                                                      │    │
-│  │  Why ByteTrack:                                                      │    │
-│  │  ✅ Built into ultralytics/supervision (no extra deps)             │    │
-│  │  ✅ Proven in App-V10 (already working code)                        │    │
-│  │  ✅ Fast and lightweight                                            │    │
-│  │                                                                      │    │
-│  │  Output per track:                                                  │    │
-│  │  • track_id: Persistent ID across frames                            │    │
-│  │  • bbox: Current bounding box                                       │    │
-│  │  • velocity: Motion vector (x, y)                                   │    │
-│  │  • age: Frames since first seen                                     │    │
-│  └─────────────────────────────────────────────────────────────────────┘    │
-│                                                                              │
-│  COMBINED PERFORMANCE:                                                      │
-│  ┌─────────────────────────────────────────────────────────────────────┐    │
-│  │  Configuration          │ Expected FPS │ Cameras Supported          │    │
-│  │  ───────────────────────┼──────────────┼───────────────────────     │    │
-│  │  CPU only (i7)          │ 5-10 FPS     │ 1-2 cameras                │    │
-│  │  GPU (RTX 3060)         │ 20-30 FPS    │ 2-4 cameras                │    │
-│  │  GPU (RTX 4080)         │ 40-60 FPS    │ 4-6 cameras                │    │
-│  └─────────────────────────────────────────────────────────────────────┘    │
-│                                                                              │
-└─────────────────────────────────────────────────────────────────────────────┘
+User: "What's happening at the main entrance right now?"
+
+Drishti: "Currently, I see 2 people standing near the main entrance.
+One person entered 30 seconds ago. Would you like to see the live feed?"
+
+User: "Yes, show me"
+
+Drishti: [Displays live feed with detection boxes]
+"The person on the left has been there for 3 minutes.
+Should I alert you if they remain for longer?"
 ```
 
-### 6.2 Face Recognition System
+### 6.3 Performance Metrics
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                       FACE RECOGNITION SYSTEM                                │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                              │
-│  ARCHITECTURE                                                               │
-│  ┌─────────────────────────────────────────────────────────────────────┐    │
-│  │                                                                      │    │
-│  │  REGISTRATION FLOW:                                                  │    │
-│  │  ┌─────────┐    ┌───────────────┐    ┌─────────────┐                │    │
-│  │  │ Upload  │───▶│  InsightFace  │───▶│    FAISS    │                │    │
-│  │  │ Image   │    │  buffalo_l    │    │   Index     │                │    │
-│  │  │         │    │  (512-dim     │    │  (Cosine    │                │    │
-│  │  │         │    │   embedding)  │    │  Similarity)│                │    │
-│  │  └─────────┘    └───────────────┘    └─────────────┘                │    │
-│  │                                                                      │    │
-│  │  IDENTIFICATION FLOW:                                                │    │
-│  │  ┌─────────┐    ┌───────────────┐    ┌─────────────┐    ┌────────┐ │    │
-│  │  │ Detect  │───▶│   Extract     │───▶│   FAISS     │───▶│ Match/ │ │    │
-│  │  │ Face in │    │  Embedding    │    │   Search    │    │Unknown │ │    │
-│  │  │ Frame   │    │  (512-dim)    │    │  (k=1)      │    │        │ │    │
-│  │  └─────────┘    └───────────────┘    └─────────────┘    └────────┘ │    │
-│  │                                                                      │    │
-│  └─────────────────────────────────────────────────────────────────────┘    │
-│                                                                              │
-│  CONFIGURATION                                                              │
-│  ┌─────────────────────────────────────────────────────────────────────┐    │
-│  │  Model: InsightFace buffalo_l                                       │    │
-│  │  Size: ~100 MB                                                       │    │
-│  │  Embedding Dimension: 512                                            │    │
-│  │  Similarity Threshold: 0.50 (adjustable)                            │    │
-│  │  Face Quality Threshold: 0.60                                        │    │
-│  │  Index Type: FAISS IndexFlatIP (Inner Product)                      │    │
-│  └─────────────────────────────────────────────────────────────────────┘    │
-│                                                                              │
-│  EVENTS GENERATED                                                           │
-│  ┌─────────────────────────────────────────────────────────────────────┐    │
-│  │                                                                      │    │
-│  │  face_recognized:                                                    │    │
-│  │  {                                                                   │    │
-│  │    "event_type": "face_recognized",                                 │    │
-│  │    "face_id": "face_john_doe_01",                                   │    │
-│  │    "name": "John Doe",                                               │    │
-│  │    "similarity": 0.87,                                               │    │
-│  │    "camera_id": "cam_lobby_01",                                     │    │
-│  │    "natural_description": "John Doe identified in lobby at 14:30"  │    │
-│  │  }                                                                   │    │
-│  │                                                                      │    │
-│  │  face_unknown:                                                       │    │
-│  │  {                                                                   │    │
-│  │    "event_type": "face_unknown",                                    │    │
-│  │    "is_known": false,                                                │    │
-│  │    "severity": 5,                                                    │    │
-│  │    "natural_description": "Unknown person detected in server room" │    │
-│  │  }                                                                   │    │
-│  │                                                                      │    │
-│  └─────────────────────────────────────────────────────────────────────┘    │
-│                                                                              │
-│  USE CASES                                                                  │
-│  ┌─────────────────────────────────────────────────────────────────────┐    │
-│  │  ✅ Register employees for automatic identification                 │    │
-│  │  ✅ Alert on unknown faces in restricted areas                      │    │
-│  │  ✅ Track person movement timeline across cameras                   │    │
-│  │  ✅ Whitelist faces for specific zones                              │    │
-│  │  ✅ Query "Show me all John Doe sightings today"                    │    │
-│  └─────────────────────────────────────────────────────────────────────┘    │
-│                                                                              │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
+| Metric | Expected Result |
+|--------|----------------|
+| Object Detection Accuracy | >90% mAP |
+| Detection Speed | 20-30 FPS per camera |
+| Query Response Time | <3 seconds |
+| Tracking Stability | <10% ID switches |
+| Face Recognition Accuracy | >85% |
+| Storage Reduction | 99.5% vs raw video |
+| Zone Alert Latency | <500ms |
+| Concurrent Cameras | 2-4 (demo setup) |
 
-### 6.3 Zone-Based Security Alerts
+### 6.4 User Experience Transformation
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                       ZONE MANAGEMENT SYSTEM                                 │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                              │
-│  ZONE TYPES                                                                 │
-│  ┌─────────────────────────────────────────────────────────────────────┐    │
-│  │                                                                      │    │
-│  │  🔴 RESTRICTED ZONE                                                  │    │
-│  │  ┌─────────────────────────────────────────────────────────────┐    │    │
-│  │  │  Trigger:    Immediate alert on ANY entry                   │    │    │
-│  │  │  Severity:   9/10 (Critical)                                │    │    │
-│  │  │  Color:      Red                                            │    │    │
-│  │  │  Use Cases:  Server rooms, cash vaults, emergency exits     │    │    │
-│  │  │  Options:    Whitelist specific face_ids                    │    │    │
-│  │  └─────────────────────────────────────────────────────────────┘    │    │
-│  │                                                                      │    │
-│  │  🟠 LOITERING ZONE                                                   │    │
-│  │  ┌─────────────────────────────────────────────────────────────┐    │    │
-│  │  │  Trigger:    Alert after time threshold exceeded            │    │    │
-│  │  │  Severity:   5/10 (Warning)                                 │    │    │
-│  │  │  Color:      Orange                                         │    │    │
-│  │  │  Config:     time_threshold (default: 30 seconds)           │    │    │
-│  │  │  Use Cases:  Building entrances, ATM areas, parking lots    │    │    │
-│  │  └─────────────────────────────────────────────────────────────┘    │    │
-│  │                                                                      │    │
-│  │  🟢 COUNTING ZONE                                                    │    │
-│  │  ┌─────────────────────────────────────────────────────────────┐    │    │
-│  │  │  Trigger:    Track entry/exit for analytics                 │    │    │
-│  │  │  Severity:   2/10 (Info)                                    │    │    │
-│  │  │  Color:      Green                                          │    │    │
-│  │  │  Metrics:    entry_count, exit_count, current_occupancy     │    │    │
-│  │  │  Use Cases:  Room occupancy, foot traffic, capacity mgmt    │    │    │
-│  │  └─────────────────────────────────────────────────────────────┘    │    │
-│  │                                                                      │    │
-│  └─────────────────────────────────────────────────────────────────────┘    │
-│                                                                              │
-│  ZONE SCHEMA                                                                │
-│  ┌─────────────────────────────────────────────────────────────────────┐    │
-│  │  {                                                                   │    │
-│  │    "zone_id": "zone_server_room_01",                                │    │
-│  │    "name": "Server Room Entrance",                                  │    │
-│  │    "camera_id": "cam_hallway_01",                                   │    │
-│  │    "type": "restricted",                                            │    │
-│  │    "polygon": [                                                     │    │
-│  │      {"x": 0.2, "y": 0.3},                                         │    │
-│  │      {"x": 0.6, "y": 0.3},                                         │    │
-│  │      {"x": 0.6, "y": 0.8},                                         │    │
-│  │      {"x": 0.2, "y": 0.8}                                          │    │
-│  │    ],                                                               │    │
-│  │    "rules": {                                                       │    │
-│  │      "time_threshold": null,                                        │    │
-│  │      "allowed_face_ids": ["face_admin_01", "face_admin_02"],       │    │
-│  │      "active_hours": {"start": "18:00", "end": "08:00"}            │    │
-│  │    }                                                                 │    │
-│  │  }                                                                   │    │
-│  └─────────────────────────────────────────────────────────────────────┘    │
-│                                                                              │
-│  ZONE EDITOR UI                                                             │
-│  ┌─────────────────────────────────────────────────────────────────────┐    │
-│  │  • Draw polygons directly on live video feed                        │    │
-│  │  • Click to add points, right-click to undo                         │    │
-│  │  • Configure zone type and rules                                    │    │
-│  │  • Test zone with live detections                                   │    │
-│  │  • Edit/delete existing zones                                       │    │
-│  └─────────────────────────────────────────────────────────────────────┘    │
-│                                                                              │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
+| Task | Before (Traditional) | After (Drishti) |
+|------|---------------------|-----------------|
+| Search for specific person | 30-45 min manual | 3 sec: "Show me John today" |
+| Check current entrance activity | Switch cameras, watch | Ask: "Who's at entrance?" |
+| Investigate alert | 10-15 min review | Ask: "What caused the alert?" |
+| Count daily visitors | 1-2 hours manual | 3 sec: "How many people today?" |
+| Training required | Days to weeks | <10 minutes |
 
-### 6.4 Natural Language Chat Interface
+### 6.5 Technical Deliverables
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                    NETRA CHAT - NATURAL LANGUAGE INTERFACE                   │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                              │
-│  HOW IT WORKS                                                               │
-│  ┌─────────────────────────────────────────────────────────────────────┐    │
-│  │                                                                      │    │
-│  │  ┌─────────────────┐                                                │    │
-│  │  │   User Query    │  "Who entered the lobby in the last hour?"    │    │
-│  │  └────────┬────────┘                                                │    │
-│  │           │                                                          │    │
-│  │           ▼                                                          │    │
-│  │  ┌─────────────────┐                                                │    │
-│  │  │   Embedding     │  Convert query to 384-dim vector               │    │
-│  │  │  (nomic-embed)  │                                                │    │
-│  │  └────────┬────────┘                                                │    │
-│  │           │                                                          │    │
-│  │           ▼                                                          │    │
-│  │  ┌─────────────────┐                                                │    │
-│  │  │   ChromaDB      │  Retrieve relevant events (RAG)                │    │
-│  │  │   Retrieval     │  k=10 most similar event descriptions          │    │
-│  │  └────────┬────────┘                                                │    │
-│  │           │                                                          │    │
-│  │           ▼                                                          │    │
-│  │  ┌─────────────────┐                                                │    │
-│  │  │   LLM (Llama)   │  Generate human-readable answer                │    │
-│  │  │   + Context     │  with retrieved event context                  │    │
-│  │  └────────┬────────┘                                                │    │
-│  │           │                                                          │    │
-│  │           ▼                                                          │    │
-│  │  ┌─────────────────┐                                                │    │
-│  │  │   Response      │  "3 people entered the lobby:                  │    │
-│  │  │                 │   - John Doe at 14:30 (recognized)             │    │
-│  │  │                 │   - Unknown person at 14:45                    │    │
-│  │  │                 │   - Jane Smith at 15:10 (recognized)"          │    │
-│  │  └─────────────────┘                                                │    │
-│  │                                                                      │    │
-│  └─────────────────────────────────────────────────────────────────────┘    │
-│                                                                              │
-│  ⚠️  IMPORTANT: WHAT CHAT CAN AND CANNOT DO                                │
-│  ┌─────────────────────────────────────────────────────────────────────┐    │
-│  │                                                                      │    │
-│  │  ✅ CHAT CAN DO (Queries EVENT DATA):                               │    │
-│  │     • "Who entered the building today?"                             │    │
-│  │     • "Any zone violations in the last hour?"                       │    │
-│  │     • "Show me John Doe's timeline"                                 │    │
-│  │     • "How many people are in the lobby right now?"                 │    │
-│  │     • "Generate a daily security report"                            │    │
-│  │     • Real-time alerts via SSE streaming                            │    │
-│  │                                                                      │    │
-│  │  ❌ CHAT CANNOT DO (Would require video-to-LLM):                    │    │
-│  │     • "What color shirt is that person wearing?"                    │    │
-│  │     • "Describe what you see in camera 2 right now"                 │    │
-│  │     • Direct frame-by-frame LLM analysis                            │    │
-│  │     (Too resource intensive for real-time)                          │    │
-│  │                                                                      │    │
-│  └─────────────────────────────────────────────────────────────────────┘    │
-│                                                                              │
-│  EXAMPLE QUERIES                                                            │
-│  ┌─────────────────────────────────────────────────────────────────────┐    │
-│  │                                                                      │    │
-│  │  REAL-TIME QUERIES:                                                  │    │
-│  │  • "What's happening on camera 2 right now?"                        │    │
-│  │    → Returns active tracks and their status                         │    │
-│  │                                                                      │    │
-│  │  • "Any alerts in the last 5 minutes?"                              │    │
-│  │    → Returns recent zone violations, anomalies                      │    │
-│  │                                                                      │    │
-│  │  HISTORICAL QUERIES:                                                 │    │
-│  │  • "Who accessed the server room today?"                            │    │
-│  │    → Returns all zone_violation events for server room              │    │
-│  │                                                                      │    │
-│  │  • "When did the delivery arrive?"                                  │    │
-│  │    → Searches for truck/van track_entry events                      │    │
-│  │                                                                      │    │
-│  │  ANALYTICS QUERIES:                                                  │    │
-│  │  • "How busy was the entrance yesterday?"                           │    │
-│  │    → Returns counting zone statistics                               │    │
-│  │                                                                      │    │
-│  │  • "Generate a weekly security summary"                             │    │
-│  │    → LLM generates formatted report from events                     │    │
-│  │                                                                      │    │
-│  └─────────────────────────────────────────────────────────────────────┘    │
-│                                                                              │
-│  MCP TOOLS (Model Context Protocol)                                         │
-│  ┌─────────────────────────────────────────────────────────────────────┐    │
-│  │  LLM can use these tools to query the system:                       │    │
-│  │                                                                      │    │
-│  │  • netra_search_events    - Search events by criteria               │    │
-│  │  • netra_get_camera_status - Get current camera status              │    │
-│  │  • netra_person_timeline  - Get person's movement history           │    │
-│  │  • netra_zone_analytics   - Get zone statistics                     │    │
-│  │  • netra_generate_report  - Generate formatted reports              │    │
-│  └─────────────────────────────────────────────────────────────────────┘    │
-│                                                                              │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
-
-### 6.5 Severity Levels
-
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                        EVENT SEVERITY LEVELS                                 │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                              │
-│  SEVERITY SCALE (1-10)                                                      │
-│  ┌─────────────────────────────────────────────────────────────────────┐    │
-│  │                                                                      │    │
-│  │  INFORMATIONAL (1-3) 🟢                                              │    │
-│  │  ┌────────────────────┬────────────────────────────────────────┐   │    │
-│  │  │ Level 2: detection │ Initial detection of new track          │   │    │
-│  │  │ Level 3: state_chg │ Identity or posture change              │   │    │
-│  │  │ Level 3: zone_exit │ Normal exit from zone                   │   │    │
-│  │  └────────────────────┴────────────────────────────────────────┘   │    │
-│  │                                                                      │    │
-│  │  WARNING (4-6) 🟠                                                    │    │
-│  │  ┌────────────────────┬────────────────────────────────────────┐   │    │
-│  │  │ Level 4: zone_entry│ Entry into any monitored zone          │   │    │
-│  │  │ Level 5: loitering │ Exceeded loitering threshold           │   │    │
-│  │  │ Level 5: unknown   │ Unknown face detected                   │   │    │
-│  │  └────────────────────┴────────────────────────────────────────┘   │    │
-│  │                                                                      │    │
-│  │  CRITICAL (7-10) 🔴                                                  │    │
-│  │  ┌────────────────────┬────────────────────────────────────────┐   │    │
-│  │  │ Level 8: anomaly   │ Fall detected, extended stationary     │   │    │
-│  │  │ Level 9: restricted│ Entry into restricted zone             │   │    │
-│  │  └────────────────────┴────────────────────────────────────────┘   │    │
-│  │                                                                      │    │
-│  └─────────────────────────────────────────────────────────────────────┘    │
-│                                                                              │
-│  ALERT ROUTING BY SEVERITY                                                  │
-│  ┌─────────────────────────────────────────────────────────────────────┐    │
-│  │  Severity 1-3:  Log only, no notification                           │    │
-│  │  Severity 4-6:  Dashboard notification + optional email             │    │
-│  │  Severity 7-10: Dashboard + Email + Audio alert + Push notification │    │
-│  └─────────────────────────────────────────────────────────────────────┘    │
-│                                                                              │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
-
----
-
-## 7. Technology Stack
-
-### 7.1 AI/ML Components
-
-| Component | Technology | Size | Purpose |
-|-----------|------------|------|---------|
-| Object Detection | **YOLOv8n** | 6 MB | Real-time detection (80 classes) |
-| Object Tracking | **ByteTrack** | Built-in | Persistent ID tracking (in supervision lib) |
-| Face Recognition | **InsightFace buffalo_l** | 100 MB | Face detection & embedding |
-| Face Index | **FAISS** | Dynamic | Fast similarity search (512-dim) |
-| Pose Detection | **MediaPipe Pose** | 10 MB | Posture & fall detection |
-| LLM (Demo) | **Groq API** (Llama 3) | Cloud | Fast, free tier for demo |
-| LLM (Prod) | **Llama 3.2 (3B)** via Ollama | 2 GB | Local, private deployment |
-| Embeddings | **nomic-embed-text** | 300 MB | Semantic search |
-
-**Total AI Model Size: ~2.5 GB** (including LLM)
-
-### 7.2 Backend Stack
-
-| Component | Technology | Purpose |
-|-----------|------------|---------|
-| API Framework | **FastAPI** (Python 3.10+) | REST API + SSE streaming |
-| Process Model | **Multi-process** (subprocess per camera) | Parallel processing |
-| Task Queue | **Celery + Redis** | Background jobs |
-| Authentication | **JWT** | Secure access |
-
-### 7.3 Data Storage
-
-| Component | Technology | Purpose |
-|-----------|------------|---------|
-| Event Store | **OpenSearch** | Full-text search + analytics |
-| Vector Store | **ChromaDB** | Semantic search for RAG |
-| Object Storage | **MinIO** | Video clips, face images |
-| Config Store | **SQLite** | Local configuration |
-| Backup | **JSONL** | Event log backup |
-| Cache | **Redis** | Session, real-time data |
-
-### 7.4 Frontend Stack
-
-| Component | Technology | Purpose |
-|-----------|------------|---------|
-| Framework | **React + JSX** | Modern UI |
-| Styling | **Tailwind CSS + shadcn/ui** | Rapid development |
-| State | **Zustand** | State management |
-| Streaming | **SSE (EventSource)** | Real-time updates |
-
----
-
-## 8. Hardware Requirements
-
-### 8.1 Development/Demo Setup
-
-| Component | Minimum | Recommended |
-|-----------|---------|-------------|
-| CPU | Intel i5 / Ryzen 5 | Intel i7 / Ryzen 7 |
-| RAM | 16 GB | 32 GB |
-| GPU | Not required | GTX 1660 (6GB VRAM) |
-| Storage | 50 GB SSD | 100 GB SSD |
-| Cameras | 1-2 | 2-4 |
-
-**Demo Camera Setup (2 Cameras):**
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                         DEMO CAMERA CONFIGURATION                            │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                              │
-│  Camera 1: Phone (IP Webcam App)                                            │
-│  ├── Android: IP Webcam app → http://192.168.x.x:8080/video                │
-│  ├── iPhone: EpocCam / iVCam                                                │
-│  └── Connect via WiFi (same network)                                        │
-│                                                                              │
-│  Camera 2: USB Webcam / Second Phone                                        │
-│  ├── USB: /dev/video0 or device index 0                                     │
-│  └── Phone: Another IP Webcam instance                                      │
-│                                                                              │
-│  Architecture: Separate Process per Camera                                  │
-│  ┌─────────────────┐    ┌─────────────────┐                                │
-│  │ Camera 1 Process│    │ Camera 2 Process│                                │
-│  │ YOLOv8 (~500MB) │    │ YOLOv8 (~500MB) │                                │
-│  │ ByteTrack       │    │ ByteTrack       │                                │
-│  │ Port: 5001      │    │ Port: 5002      │                                │
-│  └─────────────────┘    └─────────────────┘                                │
-│                                                                              │
-│  Total VRAM: ~1GB (manageable on most GPUs)                                 │
-│                                                                              │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
-
-### 8.2 Performance Expectations
-
-| Configuration | Detection FPS | Combined FPS | Max Cameras |
-|---------------|---------------|--------------|-------------|
-| CPU only (i7) | ~15 FPS | 5-10 FPS | 1-2 |
-| GPU (RTX 3060) | ~60 FPS | 20-30 FPS | 2-4 |
-| GPU (RTX 4080) | ~100 FPS | 40-60 FPS | 4-6 |
-
-**Note:** Real-time (30 FPS) requires GPU acceleration.
-
----
-
-## 9. Project Scope
-
-### 9.1 In Scope (MVP)
-
-- [x] Real-time object detection (80 COCO classes)
-- [x] Persistent object tracking with ByteTrack (via supervision)
-- [x] Face recognition (registration + identification)
-- [x] Zone management (restricted, loitering, counting)
-- [x] Track-based event storage (99.5% reduction)
-- [x] Natural language queries via LLM
-- [x] Real-time dashboard with live feeds
-- [x] SSE event streaming
-- [x] Basic RBAC (Admin, Moderator)
-- [x] 4-6 camera support (with GPU)
-
-### 9.2 Out of Scope (Future Work)
-
-- [ ] Multi-site deployment
-- [ ] Custom object training
-- [ ] License plate recognition (ALPR)
-- [ ] Audio analysis
-- [ ] Behavior prediction
-- [ ] Cloud deployment (AWS/GCP)
-- [ ] Mobile application
-- [ ] Blockchain audit trail
-
-### 9.3 Known Limitations
-
-| Limitation | Impact | Mitigation |
-|------------|--------|------------|
-| 80 classes only | Cannot detect custom objects | Document as POC limitation |
-| ID switching | Tracker may reassign IDs | ByteTrack handles this well |
-| Face quality | Poor lighting affects accuracy | Quality threshold (0.60) |
-| LLM latency | 2-5 second response time | Acceptable for queries |
-| CPU performance | 5-10 FPS on CPU | GPU recommended for demo |
-| Camera limit | 4-6 max with current hardware | Scale with better hardware |
-
----
-
-## 10. Implementation Timeline
-
-### 12-Week Development Plan
-
-| Week | Phase | Deliverables |
-|------|-------|--------------|
-| **1-2** | Core AI Pipeline | YOLOv8 + ByteTrack integration, track state manager |
-| **3-4** | Face & Zone | InsightFace + FAISS, zone checker, MediaPipe pose |
-| **5-6** | Backend API | FastAPI, camera management, multi-process architecture |
-| **7** | Data Storage | OpenSearch, MinIO, ChromaDB setup |
-| **8-9** | Frontend | React dashboard, live feeds, zone editor |
-| **10** | LLM Integration | Ollama, RAG pipeline, chat interface |
-| **11-12** | Polish | Auth, testing, documentation, demo prep |
-
----
-
-## 11. Expected Outcomes
-
-### 11.1 Deliverables
-
-**Software:**
-- Backend API server (FastAPI)
-- Frontend dashboard (React)
-- AI processing pipeline
-- LLM chat interface
-- Docker deployment package
+**Software Components:**
+- FastAPI backend with SSE streaming
+- React dashboard with live camera feeds
+- YOLOv8 + ByteTrack detection/tracking pipeline
+- InsightFace + FAISS face recognition system
+- Local LLM integration (Groq/Ollama)
+- RAG system with ChromaDB
+- MCP server for tool calling
+- OpenSearch event database
+- MinIO media storage
 
 **Documentation:**
-- System architecture document
-- API documentation (OpenAPI)
+- System architecture documentation
+- API documentation (OpenAPI/Swagger)
 - User manual
 - Deployment guide
 
-### 11.2 Success Metrics
+### 6.6 Privacy and Compliance
 
-| Metric | Target |
-|--------|--------|
-| Detection Accuracy | >90% mAP |
-| Tracking Stability | <10% ID switches |
-| Face Recognition | >85% accuracy |
-| Storage Reduction | >95% vs raw video |
-| Query Response | <5 seconds |
-| Zone Alert Latency | <500ms |
+- 100% local processing - no cloud dependency
+- GDPR compliant - data never leaves premises
+- DPDP Act 2023 compliant - Indian privacy law
+- Role-based access control for multi-user security
+- Audit logs for all queries and access
 
 ---
 
-## 12. Academic Contribution
+## 7. Work Plan
 
-This project demonstrates mastery of:
+### 7.1 Phase-Wise Implementation (12 Weeks)
 
-- **Full-Stack Development**: FastAPI, React, OpenSearch
-- **AI/ML Engineering**: YOLOv8, ByteTrack (supervision), InsightFace, LLM
-- **System Architecture**: Multi-process, real-time streaming
-- **Cutting-Edge Technologies**: MCP, RAG, vector databases
-- **Security Awareness**: Zone-based alerts, RBAC
+| Week | Phase | Key Deliverables |
+|------|-------|-----------------|
+| **1-2** | Planning & Setup | Architecture design, environment setup, literature survey |
+| **3-4** | Core AI Pipeline | YOLOv8 + ByteTrack integration, track state manager |
+| **5** | Database & Storage | OpenSearch + ChromaDB + MinIO setup |
+| **6** | Face & Zone Systems | InsightFace + FAISS, zone checker implementation |
+| **7** | LLM Integration | Ollama/Groq setup, basic query handling |
+| **8** | RAG & MCP | RAG pipeline, MCP tools for surveillance queries |
+| **9** | Frontend Development | React dashboard, live feeds, chat interface |
+| **10** | Integration | End-to-end integration, WebSocket streaming |
+| **11** | Testing | Performance optimization, security testing |
+| **12** | Documentation & Demo | User manual, deployment guide, final presentation |
 
----
+### 7.2 Timeline Visualization
 
-## 13. Conclusion
+```
+Week:    1   2   3   4   5   6   7   8   9   10  11  12
+         ─────────────────────────────────────────────────
+Planning ████████
+Core AI          ████████
+Database                 ████
+Face/Zone                    ████
+LLM                              ████
+RAG/MCP                              ████
+Frontend                                 ████
+Integration                                  ████
+Testing                                          ████
+Docs/Demo                                            ████
+```
 
-**Netra.AI** transforms passive surveillance into an intelligent security assistant by combining:
+### 7.3 Resource Requirements
 
-1. **State-of-the-art AI** (YOLOv8 + ByteTrack + InsightFace)
-2. **Innovative storage** (99.5% reduction with track-based approach)
-3. **Natural language interface** (LLM + RAG)
-4. **Proactive security** (Zone alerts + anomaly detection)
+**Hardware:**
+- Development PC: RTX 3060/4060 (8GB+ VRAM)
+- RAM: 16GB minimum, 32GB recommended
+- Storage: 100GB SSD
+- Cameras: 2 phones using IP Webcam app (for demo)
 
-This system addresses real-world challenges in the **$50B+ surveillance market** while demonstrating production-ready engineering practices.
-
----
-
-## 14. References
-
-1. YOLOv8: Ultralytics Object Detection
-2. ByteTrack: Simple, Online and Realtime Tracking
-3. InsightFace: 2D and 3D Face Analysis Project
-4. OpenSearch Documentation
-5. LangChain RAG Documentation
-6. Model Context Protocol (MCP) - Anthropic
-
----
-
-## 15. Approval & Sign-Off
-
-**Student Declaration:**
-
-I hereby declare that the project titled **"Netra.AI (नेत्र.AI): Intelligent Surveillance System"** is my original work.
-
-**Student Name:** ___________________
-**Roll Number:** ___________________
-**Date:** ___________________
-**Signature:** ___________________
-
----
-
-**Project Guide Approval:**
-
-**Name:** ___________________
-**Designation:** ___________________
-**Date:** ___________________
-**Signature:** ___________________
+**Software (All Open Source):**
+- Python 3.10+, Node.js 18+, Docker
+- YOLOv8 (Ultralytics), InsightFace, MediaPipe
+- Ollama (LLM), OpenSearch, ChromaDB
+- FastAPI, React, Tailwind CSS
 
 ---
 
-**Head of Department Approval:**
+## 8. References
 
-**Name:** ___________________
-**Date:** ___________________
-**Signature:** ___________________
+### Academic Papers
+
+[1] A. B. Pawar and S. R. Sakhare, "Intelligence Video Surveillance Using Deep Learning," *International Journal of Advanced Research in Science*, vol. 11, no. 5, 2024.
+
+[2] A. Wang, et al., "YOLOv10: Real-Time End-to-End Object Detection," in *Proc. NeurIPS*, 2024.
+
+[3] H. T. Duong, et al., "Deep Learning-Based Anomaly Detection in Video Surveillance: A Survey," *IEEE Access*, May 2023.
+
+[4] Y. Huang, et al., "A Survey on Retrieval-Augmented Text Generation for Large Language Models," *ACM Computing Surveys*, Apr. 2024.
+
+### Industry Reports
+
+[5] CheckVideo, "Natural Language Search in Video Surveillance: What It Is and Why It Matters," *CheckVideo Industry Report*, Aug. 2025.
+
+[6] Fluendo Research, "Privacy-preserving AI video surveillance with edge intelligence," *Fluendo Blog*, June 2025.
+
+### Technology References
+
+[7] Anthropic, "Model Context Protocol (MCP) Specification," Nov. 2024. Available: https://modelcontextprotocol.io
+
+[8] A. Sharma, "Local LLMs: The Future of Private AI Computing," *Dev.to*, Dec. 2024.
+
+### Open Source Tools
+
+[9] Ultralytics, "YOLOv8 Documentation," 2024. Available: https://github.com/ultralytics/ultralytics
+
+[10] Ollama, "Get up and running with large language models locally," 2024. Available: https://ollama.ai
+
+[11] OpenSearch Project, "OpenSearch Documentation," 2024. Available: https://opensearch.org
+
+[12] ChromaDB, "The AI-native open-source embedding database," 2024. Available: https://www.trychroma.com
 
 ---
 
-*Netra.AI (नेत्र.AI) - Intelligent Eyes for Modern Security*
+## Approval & Sign-Off
 
-**Version:** 2.0
-**Last Updated:** January 2026
+### Student Declaration
+
+I hereby declare that the project titled **"Drishti: Real-time Object Tracking and Conversational AI for Intelligent Video Surveillance"** is our original work undertaken for the partial fulfillment of the degree of Bachelor of Technology.
+
+| Field | Details |
+|-------|---------|
+| Student Name | ___________________ |
+| Roll Number | ___________________ |
+| Date | ___________________ |
+| Signature | ___________________ |
+
+---
+
+### Project Guide Approval
+
+| Field | Details |
+|-------|---------|
+| Name | ___________________ |
+| Designation | ___________________ |
+| Date | ___________________ |
+| Signature | ___________________ |
+
+---
+
+### Head of Department Approval
+
+| Field | Details |
+|-------|---------|
+| Name | ___________________ |
+| Date | ___________________ |
+| Signature | ___________________ |
+
+---
+
+**Drishti (दृष्टि) - Intelligent Vision for Modern Security**
+
+*Version: 3.0 | Last Updated: January 2026*
