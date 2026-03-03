@@ -45,8 +45,10 @@ chroma_db/
 opensearch_data/
 
 # Models
+*.pt
 models/*.pt
 !models/.gitkeep
+ai_models/
 
 # Logs
 logs/
@@ -64,6 +66,8 @@ Thumbs.db
 # Project specific
 data/
 frames/
+*.faiss
+*.pkl
 videos/
 recordings/
 ssl_certs/
@@ -84,4 +88,6 @@ app-V10.zip
 
 netra-ai-testing/
 
-netra-ai/
+
+
+.claude/
