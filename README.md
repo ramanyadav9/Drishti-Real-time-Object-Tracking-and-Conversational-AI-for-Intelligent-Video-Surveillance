@@ -1,418 +1,349 @@
-# Netra.AI (नेत्र.AI) 🎥🤖
+# Drishti (दृष्टि) - AI-Powered Intelligent Surveillance System
 
-> **Your Cameras Can Finally Answer Questions - Just Ask in Plain English**
-
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![React](https://img.shields.io/badge/react-%2320232a.svg?style=flat&logo=react&logoColor=%2361DAFB)](https://reactjs.org/)
+[![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-005571?style=flat&logo=fastapi)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React-18-61DAFB?style=flat&logo=react)](https://reactjs.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=flat&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-**Netra.AI** is an intelligent surveillance system that transforms passive cameras into conversational AI assistants. Have natural, multi-turn conversations about live and recorded surveillance data - like ChatGPT for your security cameras.
-
-![Project Banner](https://via.placeholder.com/1200x400/0066cc/ffffff?text=Netra.AI+-+Conversational+Surveillance+Intelligence)
-
----
-
-## 🌟 Key Features
-
-### 🗣️ **Real-Time Conversational AI** (Core Innovation)
-- Have **natural, multi-turn conversations** with your surveillance system
-- Ask questions about **live feeds** and get instant responses
-- AI **remembers context** across the conversation
-- Get **proactive insights** and pattern suggestions
-- **Real-time streaming** updates during conversation
-
-### 🎯 **Intelligent Detection**
-- **YOLOv8/v9/v10** object detection (person, vehicle, objects)
-- **Real-time processing** at 10-15 FPS per camera
-- **Multi-camera support** (10+ cameras simultaneously)
-- **Smart alerts** with custom rule-based triggers
-- **Zone-based monitoring** for restricted areas
-
-### 💬 **Advanced Query Capabilities**
-- **Natural language queries** - no complex syntax needed
-- **RAG-powered semantic search** over detection history
-- **MCP integration** for structured database queries
-- **Historical analysis** with pattern recognition
-- **Local LLM** (Ollama/vLLM) - privacy-first AI
-
-### 📊 **Real-Time Dashboard**
-- **Live video feeds** with bounding box overlays
-- **Interactive chat interface** for conversational queries
-- **Alert panel** with severity-based notifications
-- **Detection timeline** for historical review
-- **Camera management** interface
+**Drishti** is a real-time AI surveillance system that detects people, recognizes faces, tracks movement, monitors zones, and generates security events - all powered by YOLOv8, InsightFace, and MediaPipe.
 
 ---
 
-## 🚀 Quick Start
+## What It Does
 
-### Example Conversations
+- **Detects people** in real-time using YOLOv8 object detection
+- **Tracks individuals** across frames using ByteTrack multi-object tracking
+- **Recognizes faces** automatically using InsightFace + FAISS vector search
+- **Estimates posture** (Standing/Sitting/Lying) using MediaPipe
+- **Monitors zones** - restricted area breaches and loitering detection
+- **Generates events** stored in PostgreSQL with real-time SSE streaming
+- **Dashboard** - React frontend with live camera feeds, event timeline, analytics
+
+---
+
+## Architecture
 
 ```
-User: "What's happening right now on all cameras?"
-AI: "3 cameras active. Camera 1: 7 people. Camera 2: 12 people + unattended bag alert ⚠️. Camera 3: 5 vehicles."
-
-User: "Tell me more about that bag alert"
-AI: "Bag detected at 14:23:15 on Camera 2. Unattended for 2 minutes. 3 people walked past. Need action?"
-
-User: "Show me who left it"
-AI: [Shows footage + person detected at 14:22:50]
-```
-
-```
-User: "How busy was the entrance yesterday afternoon?"
-AI: "142 people detected 12-6 PM. Peak: 3-4 PM with 37 people. 48% increase vs average."
-
-User: "Were there any alerts during that time?"
-AI: "2 alerts: Crowd threshold at 3:15 PM, Extended dwell time at 3:42 PM. Both resolved."
+Camera Feed
+  |
+  v
++------------------+     +------------------+     +------------------+
+|   YOLOv8         | --> |   ByteTrack      | --> |   InsightFace    |
+|   Person Detect  |     |   Multi-Track    |     |   Face + FAISS   |
++------------------+     +------------------+     +------------------+
+                                                          |
+                                                          v
++------------------+     +------------------+     +------------------+
+|   Zone Checker   | <-- |   MediaPipe      | <-- |   Track State    |
+|   Polygon Test   |     |   Pose Detect    |     |   Manager        |
++------------------+     +------------------+     +------------------+
+         |
+         v
++------------------+     +------------------+
+|   Event          | --> |   PostgreSQL     |
+|   Processor      |     |   + SSE Stream   |
++------------------+     +------------------+
+         |
+         v
++------------------+
+|   React Frontend |
+|   Dashboard      |
++------------------+
 ```
 
 ---
 
-## 📚 Documentation
+## Tech Stack
 
-Comprehensive documentation is available in the `/docs` folder:
-
-- **[PROJECT_DOCUMENTATION_BASIC.md](./docs/PROJECT_DOCUMENTATION_BASIC.md)** - Complete system documentation (basic implementation)
-  - System architecture
-  - Component breakdown
-  - Technology stack
-  - Setup and installation guide
-  - API specifications
-  - Real-time conversational AI implementation
-
-- **[PROJECT_DOCUMENTATION_ADVANCED.md](./docs/PROJECT_DOCUMENTATION_ADVANCED.md)** - Advanced features and security
-  - Encrypted video streaming (TLS 1.3 / DTLS-SRTP)
-  - Blockchain audit trail (Polygon/Ethereum)
-  - Zero-trust architecture
-  - Cryptographic implementation
-  - Production deployment guide
-
-- **[PROJECT_SYNOPSIS.md](./docs/PROJECT_SYNOPSIS.md)** - Academic project synopsis
-  - Project overview and objectives
-  - Problem statement
-  - Proposed solution
-  - Implementation methodology
-  - Expected outcomes
+| Component | Technology |
+|-----------|-----------|
+| **Backend API** | FastAPI (Python 3.12) |
+| **Database** | PostgreSQL + asyncpg + SQLAlchemy |
+| **Object Detection** | YOLOv8n (Ultralytics) |
+| **Tracking** | ByteTrack (via Supervision) |
+| **Face Recognition** | InsightFace (buffalo_l) + FAISS |
+| **Pose Estimation** | MediaPipe |
+| **Auth** | JWT + bcrypt + RBAC |
+| **Frontend** | React 18 + Vite + Tailwind CSS |
+| **Charts** | Recharts |
+| **Real-time** | Server-Sent Events (SSE) |
+| **Video Stream** | MJPEG over HTTP |
 
 ---
 
-## 🛠️ Technology Stack
-
-### Core Technologies
-
-| Component | Technology | Purpose |
-|-----------|------------|---------|
-| **Backend** | FastAPI (Python 3.10+) | High-performance async API |
-| **Frontend** | React / HTML+CSS+Jinja2 | Real-time dashboard |
-| **AI Detection** | YOLOv8/v9/v10 (Ultralytics) | Object detection |
-| **LLM** | Ollama (Llama3/Mistral) | Natural language understanding |
-| **RAG** | SentenceTransformers + ChromaDB | Semantic search |
-| **Database** | OpenSearch | Detection logs & analytics |
-| **Vector DB** | ChromaDB / Qdrant | Embedding storage |
-| **MCP** | Custom Python Implementation | LLM tool integration |
-| **Real-time** | WebSocket (Socket.IO) | Live updates |
-| **Deployment** | Docker + Docker Compose | Containerization |
-
-### Advanced Technologies (Optional)
-
-- **Encryption**: TLS 1.3, AES-256-GCM, DTLS-SRTP
-- **Blockchain**: Polygon/Ethereum, Solidity smart contracts
-- **Key Management**: HashiCorp Vault
-- **Decentralized Storage**: IPFS
-- **Security**: OAuth2/OIDC, JWT, RBAC
-
----
-
-## 💻 System Architecture
+## Project Structure
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                    PRESENTATION LAYER                       │
-│  ┌──────────────────────────────────────────────────────┐  │
-│  │         Web Dashboard (React)                        │  │
-│  │  • Live Feeds + Detection Overlays                   │  │
-│  │  • Conversational AI Chat Interface                  │  │
-│  │  • Real-time Alerts Panel                            │  │
-│  │  • Detection History Timeline                        │  │
-│  └──────────────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────────────┘
-                            │
-                    WebSocket (Real-time)
-                            │
-┌─────────────────────────────────────────────────────────────┐
-│                    APPLICATION LAYER                        │
-│  ┌──────────────────────────────────────────────────────┐  │
-│  │              FastAPI Backend                         │  │
-│  │  • REST API Endpoints                                │  │
-│  │  • WebSocket Manager                                 │  │
-│  │  • Conversational AI Manager                         │  │
-│  │  • Custom MCP Server                                 │  │
-│  └──────────────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────────────┘
-                            │
-        ┌───────────────────┼───────────────────┐
-        │                   │                   │
-        ▼                   ▼                   ▼
-┌──────────────┐    ┌──────────────┐    ┌──────────────┐
-│   AI/ML      │    │  MCP LAYER   │    │  DATA LAYER  │
-│              │    │              │    │              │
-│ • YOLO       │    │ • Custom     │    │ • OpenSearch │
-│ • LLM        │    │   MCP Tools  │    │ • Vector DB  │
-│ • RAG        │    │ • Database   │    │ • Storage    │
-│ • Alerts     │    │   Queries    │    │              │
-└──────────────┘    └──────────────┘    └──────────────┘
+drishti/
+├── services/backend/              # FastAPI Backend
+│   ├── app/
+│   │   ├── main.py                # App entry + auth endpoint
+│   │   ├── config.py              # Pydantic settings
+│   │   ├── core/
+│   │   │   ├── database.py        # Async SQLAlchemy + PostgreSQL
+│   │   │   └── security.py        # JWT, RBAC, User model
+│   │   ├── models/
+│   │   │   ├── camera.py          # Camera table
+│   │   │   ├── zone.py            # Zone table (restricted/loitering)
+│   │   │   ├── event.py           # Event table
+│   │   │   ├── face.py            # Face table
+│   │   │   └── track.py           # In-memory track state (Pydantic)
+│   │   ├── ai/
+│   │   │   ├── detector.py        # YOLOv8 wrapper
+│   │   │   ├── tracker.py         # ByteTrack wrapper
+│   │   │   ├── face_recognition.py # InsightFace + FAISS
+│   │   │   ├── pose_detector.py   # MediaPipe pose
+│   │   │   ├── zone_checker.py    # Polygon intersection
+│   │   │   └── drishti_processor.py # Main AI orchestrator
+│   │   ├── services/
+│   │   │   ├── camera_manager.py  # Start/stop camera processors
+│   │   │   ├── track_state.py     # Per-track state management
+│   │   │   ├── event_processor.py # DB persistence + SSE broadcast
+│   │   │   ├── event_aggregator.py # Analytics queries
+│   │   │   └── storage_service.py # Filesystem storage
+│   │   └── api/v1/
+│   │       ├── health.py          # Health check
+│   │       ├── cameras.py         # Camera CRUD + start/stop
+│   │       ├── events.py          # Event list + SSE stream
+│   │       ├── zones.py           # Zone CRUD
+│   │       ├── faces.py           # Face management
+│   │       ├── streams.py         # MJPEG video streaming
+│   │       └── analytics.py      # Stats & charts data
+│   ├── ai_models/                 # YOLOv8 model weights
+│   ├── requirements.txt
+│   └── .env
+│
+├── frontend/                      # React Dashboard
+│   ├── src/
+│   │   ├── pages/
+│   │   │   ├── Dashboard/         # Stats + camera preview + live events
+│   │   │   ├── Cameras/           # Camera grid with MJPEG streams
+│   │   │   ├── Events/            # Event list + filters + timeline
+│   │   │   ├── Zones/             # Zone management
+│   │   │   ├── Faces/             # Face gallery + name assignment
+│   │   │   ├── Analytics/         # Charts + summary stats
+│   │   │   ├── Chat/              # AI chat (Phase 2)
+│   │   │   └── Settings/          # Config + health check
+│   │   ├── services/              # API client with mock fallback
+│   │   ├── hooks/                 # useSSE, useCamera, useEvents, etc.
+│   │   └── components/common/     # Sidebar, Header, Modal, etc.
+│   ├── package.json
+│   ├── vite.config.js
+│   └── tailwind.config.js
+│
+├── TESTING_GUIDE.md               # Testing instructions
+└── README.md                      # This file
 ```
 
 ---
 
-## 🎯 Use Cases
+## Quick Start
 
-### 1. **Smart Security**
-- Real-time threat detection and alerts
-- Conversational incident investigation
-- Pattern-based anomaly detection
+### Prerequisites
 
-### 2. **Retail Analytics**
-- Customer behavior tracking and analysis
-- Dwell time and crowd monitoring
-- Natural language business insights
+- Python 3.12
+- PostgreSQL (with database `drishti_db` created)
+- Node.js 18+
+- [uv](https://github.com/astral-sh/uv) (Python package manager)
 
-### 3. **Industrial Safety**
-- Safety compliance monitoring
-- PPE detection and alerts
-- Incident reporting and analysis
-
-### 4. **Smart Cities**
-- Traffic flow monitoring
-- Public safety surveillance
-- Event management and crowd control
-
----
-
-## 📋 Prerequisites
-
-### System Requirements
-
-- **OS**: Linux (Ubuntu 20.04+), macOS, or Windows 10+
-- **RAM**: 16GB minimum (32GB recommended for local LLM)
-- **GPU**: NVIDIA GPU with 8GB+ VRAM (optional but recommended)
-- **Storage**: 50GB free space
-
-### Software Requirements
-
-- Python 3.10 or higher
-- Node.js 18 or higher (for React frontend)
-- Docker & Docker Compose (optional)
-- Git
-
----
-
-## 🔧 Installation
-
-### Quick Setup (Coming Soon)
+### Backend Setup
 
 ```bash
-# Clone repository
-git clone https://github.com/ramanyadav9/IntelliCam-AI.git
-cd IntelliCam-AI
+cd drishti/services/backend
 
-# Backend setup
-cd backend
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-pip install -r requirements.txt
+# Create venv and install dependencies
+uv venv --python 3.12
+uv pip install -r requirements.txt
 
-# Download YOLO model
-python -c "from ultralytics import YOLO; YOLO('yolov8n.pt')"
+# Start the backend (auto-creates tables + default admin user)
+uvicorn app.main:app --port 8000
+```
 
-# Setup databases
-docker-compose up -d opensearch chromadb
+### Frontend Setup
 
-# Setup local LLM
-ollama pull llama3:8b
+```bash
+cd drishti/frontend
 
-# Start backend
-python main.py
-
-# Frontend setup (new terminal)
-cd ../frontend
 npm install
-npm start
+npm run dev
 ```
 
-### Detailed Setup
+Open `http://localhost:3000` and login with `admin` / `admin`.
 
-See [PROJECT_DOCUMENTATION_BASIC.md](./docs/PROJECT_DOCUMENTATION_BASIC.md#setup-and-installation) for comprehensive setup instructions.
+### Frontend-Only Mode (No Backend)
 
----
+The frontend has a built-in **mock mode** that activates when the backend is unreachable. Just run:
 
-## 🎬 Demo
-
-### Phone Camera Setup (for Demo)
-
-1. **Install IP Webcam app** on Android phone
-2. **Start server** in the app
-3. **Add camera** to Netra.AI dashboard
-4. **Start streaming** and chatting with AI!
-
-**Alternative**: Use any RTSP/HTTP camera stream
-
----
-
-## 🌐 API Endpoints
-
-### REST API
-
-```
-POST   /api/v1/cameras              # Add new camera
-GET    /api/v1/cameras              # List all cameras
-GET    /api/v1/detections           # Query detections
-GET    /api/v1/alerts               # Get alerts
-POST   /api/v1/chat                 # Send chat message
+```bash
+cd drishti/frontend
+npm install
+npm run dev
 ```
 
-### WebSocket Events
-
-```
-connect                              # Connect to WebSocket
-frame_with_detections               # Receive real-time detections
-alert                               # Receive real-time alerts
-conversation_update                 # Receive chat updates
-```
-
-See [API Documentation](./docs/PROJECT_DOCUMENTATION_BASIC.md#api-specifications) for complete API reference.
+You'll see the full dashboard populated with mock data (fake cameras, events, faces, analytics).
 
 ---
 
-## 🤝 Contributing
+## API Endpoints
 
-Contributions are welcome! This is a final year academic project, but improvements and suggestions are appreciated.
+All endpoints require JWT authentication (except login and health).
 
-### How to Contribute
+### Auth
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/v1/auth/login` | Get JWT token |
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+### Cameras
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/v1/cameras` | List all cameras |
+| POST | `/api/v1/cameras` | Add a camera |
+| GET | `/api/v1/cameras/:id` | Get camera details |
+| PUT | `/api/v1/cameras/:id` | Update camera |
+| DELETE | `/api/v1/cameras/:id` | Delete camera |
+| POST | `/api/v1/cameras/:id/start` | Start AI processing |
+| POST | `/api/v1/cameras/:id/stop` | Stop AI processing |
+
+### Events
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/v1/events` | List events (filterable) |
+| GET | `/api/v1/events/alerts` | Recent alerts only |
+| GET | `/api/v1/events/stream` | SSE real-time event stream |
+
+### Zones
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/v1/zones` | List zones |
+| POST | `/api/v1/zones` | Create zone |
+| PUT | `/api/v1/zones/:id` | Update zone |
+| DELETE | `/api/v1/zones/:id` | Delete zone |
+
+### Faces
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/v1/faces` | List detected faces |
+| PUT | `/api/v1/faces/:id` | Assign name to face |
+| GET | `/api/v1/faces/:id/image` | Get face thumbnail |
+
+### Streams
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/v1/streams/:id/mjpeg` | Live MJPEG video stream |
+| GET | `/api/v1/streams/:id/snapshot` | Single JPEG snapshot |
+
+### Analytics
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/v1/analytics/summary` | Overall stats |
+| GET | `/api/v1/analytics/hourly` | Hourly event breakdown |
+| GET | `/api/v1/analytics/cameras` | Per-camera stats |
 
 ---
 
-## 📊 Project Status
+## Event Types
 
-🚧 **Status**: Active Development (Final Year Project)
-
-### Completed ✅
-
-- [x] Project planning and architecture design
-- [x] Comprehensive documentation
-- [x] Technology stack selection
-- [x] Conversational AI design
-
-### In Progress 🔄
-
-- [ ] Backend implementation (FastAPI)
-- [ ] YOLO detection engine
-- [ ] MCP server implementation
-- [ ] Frontend dashboard
-- [ ] RAG pipeline setup
-
-### Planned 📅
-
-- [ ] Multi-camera testing
-- [ ] Performance optimization
-- [ ] Docker deployment
-- [ ] Advanced security features (optional)
-- [ ] Blockchain integration (optional)
+| Event | Trigger | Severity |
+|-------|---------|----------|
+| `detection` | Person appears in frame | 2 |
+| `state_change` | Face identified or posture changes | 3 |
+| `zone_entry` | Person enters a defined zone | 4 |
+| `zone_exit` | Person leaves a defined zone | 3 |
+| `loitering_alert` | Person stays too long in loitering zone | 5 |
+| `restricted_breach` | Person enters restricted zone | 9 |
 
 ---
 
-## 🏆 Unique Selling Points
+## Database Schema
 
-1. **🗣️ Real-Time Conversational AI** - First surveillance system with ChatGPT-like natural conversations
-2. **🔒 Privacy-First** - Local LLM processing, no cloud dependency
-3. **💰 Cost-Effective** - Uses phone cameras for demo, open-source AI models
-4. **🚀 Cutting-Edge Tech** - MCP, RAG, YOLO, real-time streaming
-5. **🔧 Extensible** - Modular architecture, blockchain-ready
+**PostgreSQL tables (auto-created on startup):**
+
+- `users` - id, username, password_hash, role (super_admin/admin/moderator)
+- `cameras` - id, name, rtsp_url, location, building, block, status
+- `zones` - id, name, zone_type (restricted/loitering), points (JSON polygon), threshold, camera_id
+- `events` - id, event_type, timestamp, camera_id, zone_id, face_id, person_name, posture, severity, description
+- `faces` - id, face_id (F0001...), name, image_path, embedding_index, first_seen, last_seen, is_registered
 
 ---
 
-## 📄 License
+## Development Status
+
+### Done
+
+- [x] **Phase 0** - Project scaffolding, directory structure, file cleanup
+- [x] **Phase 1** - Core AI pipeline + backend API (30 files)
+  - [x] YOLOv8 person detection
+  - [x] ByteTrack multi-object tracking
+  - [x] InsightFace + FAISS face recognition
+  - [x] MediaPipe pose estimation
+  - [x] Zone checking (restricted + loitering)
+  - [x] Event persistence to PostgreSQL
+  - [x] SSE real-time event streaming
+  - [x] JWT authentication + RBAC
+  - [x] MJPEG video streaming
+  - [x] Analytics queries
+- [x] **Phase 3** - React frontend dashboard (63 files)
+  - [x] Login page with JWT auth
+  - [x] Dashboard with live stats + camera previews
+  - [x] Camera management (add/start/stop/stream)
+  - [x] Event list with filters + timeline view
+  - [x] Zone management
+  - [x] Face gallery with name assignment
+  - [x] Analytics with Recharts charts
+  - [x] Settings + health check
+  - [x] Mock data mode (works without backend)
+
+### Remaining
+
+- [ ] **Phase 2** - Intelligence Service (RAG + LLM chat)
+  - [ ] ChromaDB vector store for event embeddings
+  - [ ] Ollama/Groq LLM integration
+  - [ ] RAG pipeline (query -> retrieve -> generate)
+  - [ ] Natural language chat API
+  - [ ] MCP server for tool-based LLM interaction
+- [ ] **Phase 4** - Integration & Polish
+  - [ ] Docker Compose
+  - [ ] Alembic database migrations
+  - [ ] Unit + integration tests
+  - [ ] Performance optimization
+  - [ ] Production deployment guide
+
+---
+
+## System Requirements
+
+| Component | Minimum | Recommended |
+|-----------|---------|-------------|
+| OS | Windows 10+ / Linux / macOS | Windows 11 / Ubuntu 22.04 |
+| Python | 3.12 | 3.12 |
+| RAM | 8 GB | 16 GB |
+| GPU | None (CPU mode) | NVIDIA GPU with CUDA |
+| Storage | 10 GB | 30 GB |
+| Database | PostgreSQL 14+ | PostgreSQL 16 |
+
+---
+
+## Author
+
+**Raman** - Final Year Project (2025-2026)
+
+Computer Science & Engineering
+
+---
+
+## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ---
 
-## 👨‍💻 Author
+## Acknowledgments
 
-**Project Team**
-- GitHub: [@ramanyadav9](https://github.com/ramanyadav9)
-
-**Project Supervisor**: [Supervisor Name]
-**Institution**: [University/College Name]
-
----
-
-## 🙏 Acknowledgments
-
-- **Ultralytics** for YOLOv8 object detection
-- **FastAPI** for the excellent web framework
-- **Ollama** for easy local LLM deployment
-- **OpenSearch** for powerful search and analytics
-- **Anthropic** for Model Context Protocol (MCP) specification
-- **Open source community** for amazing tools and libraries
-
----
-
-## 📞 Contact & Support
-
-- **Issues**: [GitHub Issues](https://github.com/ramanyadav9/IntelliCam-AI/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/ramanyadav9/IntelliCam-AI/discussions)
-
----
-
-## 📈 Future Roadmap
-
-### Short-term (Next 3 months)
-- Complete core implementation
-- Multi-camera stress testing
-- Performance optimization
-- Demo preparation
-
-### Long-term (6+ months)
-- Encrypted video streaming (TLS 1.3)
-- Blockchain audit trail (Polygon)
-- Mobile app (React Native)
-- Edge deployment (NVIDIA Jetson)
-- Cloud deployment (AWS/GCP/Azure)
-
----
-
-## 🎓 Academic Information
-
-**Project Type**: Final Year Project
-**Academic Year**: 2025-2026
-**Field**: Computer Science & Engineering
-**Focus Areas**: AI/ML, Computer Vision, Natural Language Processing, Real-time Systems
-
-For complete academic documentation, see [PROJECT_SYNOPSIS.md](./docs/PROJECT_SYNOPSIS.md)
-
----
-
-## ⚖️ Disclaimer
-
-This is an academic project developed for educational purposes. The system is designed as a proof-of-concept and demonstration of AI capabilities in surveillance technology. For production deployments, additional security hardening, testing, and compliance measures are required.
-
----
-
-<div align="center">
-
-### ⭐ Star this repository if you find it helpful!
-
-**Built with ❤️ for Open Source**
-
-[Report Bug](https://github.com/ramanyadav9/IntelliCam-AI/issues) · [Request Feature](https://github.com/ramanyadav9/IntelliCam-AI/issues) · [Documentation](./docs/)
-
-</div>
+- [Ultralytics](https://github.com/ultralytics/ultralytics) - YOLOv8 object detection
+- [InsightFace](https://github.com/deepinsight/insightface) - Face recognition
+- [FAISS](https://github.com/facebookresearch/faiss) - Vector similarity search
+- [MediaPipe](https://github.com/google/mediapipe) - Pose estimation
+- [Supervision](https://github.com/roboflow/supervision) - ByteTrack tracking
+- [FastAPI](https://fastapi.tiangolo.com/) - Backend framework
+- [React](https://reactjs.org/) - Frontend framework
