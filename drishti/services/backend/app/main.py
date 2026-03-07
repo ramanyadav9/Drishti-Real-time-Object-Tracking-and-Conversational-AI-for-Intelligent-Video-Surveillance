@@ -67,6 +67,8 @@ from app.api.v1.zones import router as zones_router
 from app.api.v1.faces import router as faces_router
 from app.api.v1.streams import router as streams_router
 from app.api.v1.analytics import router as analytics_router
+from app.api.v1.chat import router as chat_router
+from app.api.v1.reports import router as reports_router
 
 prefix = settings.api_v1_prefix
 
@@ -77,6 +79,8 @@ app.include_router(zones_router, prefix=prefix)
 app.include_router(faces_router, prefix=prefix)
 app.include_router(streams_router, prefix=prefix)
 app.include_router(analytics_router, prefix=prefix)
+app.include_router(chat_router, prefix=prefix)
+app.include_router(reports_router, prefix=prefix)
 
 
 # Auth routes (login endpoint for JWT token)

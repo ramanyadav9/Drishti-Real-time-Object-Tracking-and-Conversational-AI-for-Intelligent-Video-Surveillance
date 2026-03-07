@@ -1,12 +1,10 @@
 import { useRef, useEffect } from 'react'
-import useChat from '../../hooks/useChat'
 import MessageBubble from './MessageBubble'
 import QueryInput from './QueryInput'
 import SuggestedQueries from './SuggestedQueries'
 import { Bot } from 'lucide-react'
 
-export default function ChatWindow() {
-  const { messages, loading, send } = useChat()
+export default function ChatWindow({ messages, loading, onSend }) {
   const messagesEndRef = useRef(null)
 
   useEffect(() => {
@@ -15,7 +13,7 @@ export default function ChatWindow() {
 
   const handleSend = (text) => {
     if (!text.trim()) return
-    send(text.trim())
+    onSend(text.trim())
   }
 
   return (

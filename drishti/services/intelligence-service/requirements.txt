@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+langchain>=0.3
+langchain-ollama
+langchain-chroma
+langchain-community
+chromadb
+sqlalchemy[asyncio]
+asyncpg
+pydantic-settings
+httpx

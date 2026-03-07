@@ -1,4 +1,5 @@
-import { User, Bot } from 'lucide-react'
+import { User, Bot, Clock, Cpu } from 'lucide-react'
+import EventCardInChat from './EventCardInChat'
 
 export default function MessageBubble({ message }) {
   const isUser = message.role === 'user'
@@ -12,15 +13,45 @@ export default function MessageBubble({ message }) {
         </div>
       )}
 
-      {/* Message bubble */}
-      <div
-        className={`max-w-[75%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed ${
-          isUser
-            ? 'bg-drishti-600 text-white rounded-br-md'
-            : 'bg-gray-700 text-gray-200 rounded-bl-md'
-        }`}
-      >
-        {message.text}
+      <div className={`max-w-[75%] ${isUser ? '' : 'space-y-2'}`}>
+        {/* Message bubble */}
+        <div
+          className={`px-4 py-2.5 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap ${
+            isUser
+              ? 'bg-drishti-600 text-white rounded-br-md'
+              : 'bg-gray-700 text-gray-200 rounded-bl-md'
+          }`}
+        >
+          {message.text}
+        </div>
+
+        {/* Source events (assistant only) */}
+        {!isUser && message.sources?.length > 0 && (
+          <div className="space-y-1.5 pl-1">
+            <p className="text-[10px] text-gray-500 uppercase tracking-wider">Sources</p>
+            {message.sources.slice(0, 3).map((src, i) => (
+              <EventCardInChat key={i} event={src} />
+            ))}
+          </div>
+        )}
+
+        {/* Model + timing metadata (assistant only) */}
+        {!isUser && (message.model || message.timing > 0) && (
+          <div className="flex items-center gap-3 pl-1 text-[10px] text-gray-600">
+            {message.model && (
+              <span className="flex items-center gap-1">
+                <Cpu className="w-3 h-3" />
+                {message.model}
+              </span>
+            )}
+            {message.timing > 0 && (
+              <span className="flex items-center gap-1">
+                <Clock className="w-3 h-3" />
+                {(message.timing / 1000).toFixed(1)}s
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
       {/* User avatar */}

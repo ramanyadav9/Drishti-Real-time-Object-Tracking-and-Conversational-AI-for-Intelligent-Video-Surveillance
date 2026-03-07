@@ -1,9 +1,12 @@
+import { useState } from 'react'
 import AnalyticsDashboard from './AnalyticsDashboard'
 import ReportGenerator from './ReportGenerator'
 import ReportViewer from './ReportViewer'
 import { BarChart3 } from 'lucide-react'
 
 export default function Analytics() {
+  const [report, setReport] = useState(null)
+
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
@@ -17,8 +20,8 @@ export default function Analytics() {
       <AnalyticsDashboard />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <ReportGenerator />
-        <ReportViewer />
+        <ReportGenerator onReport={setReport} />
+        <ReportViewer report={report} />
       </div>
     </div>
   )

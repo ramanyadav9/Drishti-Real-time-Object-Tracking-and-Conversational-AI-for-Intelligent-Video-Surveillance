@@ -32,6 +32,9 @@ const mockRoutes = {
   'GET /health': () => ({ status: 'ok', service: 'mock', active_cameras: 2 }),
   'POST /cameras': (data) => ({ id: 99, name: data?.name || 'New Camera', status: 'stopped' }),
   'POST /zones': (data) => ({ id: 99, name: data?.name || 'New Zone', zone_type: data?.zone_type }),
+  'POST /chat': (data) => ({ answer: `[Mock] I received your query: "${data?.message}". The intelligence service is not running.`, sources: [], model_used: 'mock', session_id: 'mock-session', timing_ms: 100 }),
+  'POST /reports/generate': (data) => ({ type: data?.type || 'daily_summary', title: 'Mock Report', content: `[Mock] Report type: ${data?.type}. Intelligence service is not running — start it on port 8100 for real reports.`, model_used: 'mock', timing_ms: 50 }),
+  'GET /reports/types': () => ({ types: [{ type: 'daily_summary', description: 'Daily summary' }, { type: 'incident_report', description: 'Incident report' }, { type: 'zone_report', description: 'Zone report' }] }),
 }
 
 function matchMockRoute(method, path) {
