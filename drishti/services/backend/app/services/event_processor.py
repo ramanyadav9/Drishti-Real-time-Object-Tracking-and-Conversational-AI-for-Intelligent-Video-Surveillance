@@ -1,24 +1,29 @@
 """
 Drishti - Event Processor
 Handles event persistence to PostgreSQL and SSE broadcasting.
+Uses a thread-safe queue so worker threads never touch async DB directly.
 """
 
 import asyncio
 import json
+import logging
+import queue
 from datetime import datetime
 from typing import Optional
 
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.core.database import async_session_factory
 from app.models.event import Event
-from app.config import get_settings
 
-settings = get_settings()
+logger = logging.getLogger(__name__)
 
 # SSE subscribers: list of asyncio.Queue objects
 _sse_subscribers: list[asyncio.Queue] = []
+
+# Thread-safe queue for events from processor threads
+_event_queue: queue.Queue = queue.Queue(maxsize=1000)
+
+# Background task handle
+_writer_task: Optional[asyncio.Task] = None
 
 
 def subscribe_sse() -> asyncio.Queue:
@@ -41,6 +46,85 @@ async def _broadcast_sse(event_data: dict):
             pass  # drop if subscriber is slow
 
 
+def queue_event(**kwargs):
+    """Thread-safe: put event data into the queue for async DB write.
+    Called from processor worker threads."""
+    kwargs.setdefault("timestamp", datetime.utcnow())
+    try:
+        _event_queue.put_nowait(kwargs)
+    except queue.Full:
+        logger.warning("Event queue full, dropping event")
+
+
+async def _write_events_from_queue():
+    """Background task: drain the queue and write events to DB on the main loop."""
+    while True:
+        events_to_write = []
+        # Drain all pending events
+        while not _event_queue.empty():
+            try:
+                events_to_write.append(_event_queue.get_nowait())
+            except queue.Empty:
+                break
+
+        if events_to_write:
+            try:
+                async with async_session_factory() as session:
+                    for kwargs in events_to_write:
+                        event = Event(
+                            event_type=kwargs.get("event_type", "unknown"),
+                            timestamp=kwargs.get("timestamp", datetime.utcnow()),
+                            camera_id=kwargs.get("camera_id"),
+                            zone_id=kwargs.get("zone_id"),
+                            zone_name=kwargs.get("zone_name"),
+                            zone_type=kwargs.get("zone_type"),
+                            face_id=kwargs.get("face_id"),
+                            person_name=kwargs.get("person_name"),
+                            posture=kwargs.get("posture"),
+                            severity=kwargs.get("severity", 1),
+                            description=kwargs.get("description"),
+                            snapshot_path=kwargs.get("snapshot_path"),
+                            loitering_seconds=kwargs.get("loitering_seconds"),
+                            metadata_json=kwargs.get("metadata_json"),
+                        )
+                        session.add(event)
+
+                        # Broadcast to SSE immediately
+                        event_data = {
+                            "event_type": event.event_type,
+                            "timestamp": event.timestamp.isoformat(),
+                            "camera_id": event.camera_id,
+                            "zone_name": event.zone_name,
+                            "face_id": event.face_id,
+                            "person_name": event.person_name,
+                            "posture": event.posture,
+                            "severity": event.severity,
+                            "description": event.description,
+                        }
+                        await _broadcast_sse(event_data)
+
+                    await session.commit()
+            except Exception as e:
+                logger.error(f"Failed to write {len(events_to_write)} events: {e}")
+
+        await asyncio.sleep(0.1)  # Check queue 10 times/sec
+
+
+def start_event_writer():
+    """Start the background event writer task. Call from app lifespan startup."""
+    global _writer_task
+    _writer_task = asyncio.create_task(_write_events_from_queue())
+    logger.info("Event writer background task started")
+
+
+def stop_event_writer():
+    """Stop the background event writer task."""
+    global _writer_task
+    if _writer_task:
+        _writer_task.cancel()
+        _writer_task = None
+
+
 async def create_event(
     event_type: str,
     camera_id: Optional[int] = None,
@@ -56,7 +140,8 @@ async def create_event(
     loitering_seconds: Optional[int] = None,
     metadata_json: Optional[dict] = None,
 ) -> Event:
-    """Persist an event to PostgreSQL and broadcast via SSE."""
+    """Direct async event creation - safe to call from the main event loop only.
+    For worker threads, use queue_event() instead."""
     event = Event(
         event_type=event_type,
         timestamp=datetime.utcnow(),
@@ -79,7 +164,6 @@ async def create_event(
         await session.commit()
         await session.refresh(event)
 
-    # Broadcast to SSE subscribers
     event_data = {
         "id": event.id,
         "event_type": event.event_type,
@@ -124,5 +208,10 @@ def build_description(event_type: str, **kwargs) -> str:
         zone = kwargs.get("zone_name", "Unknown Zone")
         seconds = kwargs.get("loitering_seconds", 0)
         return f"Loitering detected in {zone} for {seconds}s"
+
+    if event_type == "occupancy_summary":
+        count = kwargs.get("person_count", 0)
+        total = kwargs.get("total_unique", 0)
+        return f"{count} people in frame, {total} total unique tracked"
 
     return f"Event: {event_type}"

@@ -30,7 +30,13 @@ async def lifespan(app: FastAPI):
     async with async_session_factory() as session:
         await ensure_default_admin(session)
 
+    # Start background event writer (drains thread-safe queue -> DB)
+    from app.services.event_processor import start_event_writer, stop_event_writer
+    start_event_writer()
+
     yield
+
+    stop_event_writer()
 
     # Shutdown
     from app.services.camera_manager import get_all_processors
@@ -112,3 +118,8 @@ async def login(
         )
     token = create_access_token(user)
     return TokenResponse(access_token=token)
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("app.main:app", host="0.0.0.0", port=8000, reload=True)

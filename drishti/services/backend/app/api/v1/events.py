@@ -66,7 +66,20 @@ async def list_alerts(
 
 
 @router.get("/stream")
-async def event_stream(current_user: User = Depends(get_current_user)):
+async def event_stream(token: str = Query(default=None)):
+    """SSE endpoint - accepts token as query param since EventSource can't send headers."""
+    from jose import JWTError, jwt as jose_jwt
+    from app.config import get_settings
+    _settings = get_settings()
+    if not token:
+        from fastapi import HTTPException
+        raise HTTPException(status_code=401, detail="Token required")
+    try:
+        payload = jose_jwt.decode(token, _settings.jwt_secret, algorithms=[_settings.jwt_algorithm])
+        _user_id = int(payload.get("sub"))
+    except (JWTError, ValueError, TypeError):
+        from fastapi import HTTPException
+        raise HTTPException(status_code=401, detail="Invalid token")
     """SSE endpoint for real-time events."""
 
     async def generate():

@@ -18,7 +18,7 @@ python-multipart>=0.0.6
 # AI / ML
 ultralytics>=8.1.0
 supervision>=0.18.0
-insightface>=0.7.3
+# insightface>=0.7.3
 faiss-cpu>=1.7.4
 mediapipe>=0.10.9
 opencv-python-headless>=4.9.0
@@ -31,3 +31,4 @@ redis>=5.0.0
 
 # Utilities
 httpx>=0.26.0
+yt-dlp>=2024.1.0

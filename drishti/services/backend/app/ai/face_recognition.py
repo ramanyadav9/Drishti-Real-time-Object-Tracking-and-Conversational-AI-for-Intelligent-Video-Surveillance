@@ -8,31 +8,49 @@ import os
 import pickle
 from typing import Optional
 
+import logging
+
 import cv2
-import faiss
 import numpy as np
-import torch
-from insightface.app import FaceAnalysis
 
 from app.config import get_settings
 
+logger = logging.getLogger(__name__)
 settings = get_settings()
+
+# Optional heavy imports – skip if not installed
+_HAS_INSIGHTFACE = False
+try:
+    import faiss
+    import torch
+    from insightface.app import FaceAnalysis
+    _HAS_INSIGHTFACE = True
+except Exception:
+    logger.warning("insightface/faiss not available – face recognition disabled")
 
 
 class FaceRecognizer:
     def __init__(self):
+        self.face_app = None
+        self.index = None
+        self.meta: dict[int, str] = {}
+        self.next_id = 1
+
+        if not _HAS_INSIGHTFACE:
+            logger.warning("FaceRecognizer: running in disabled mode (insightface not available)")
+            return
+
         ctx = 0 if torch.cuda.is_available() else -1
         providers = ["CUDAExecutionProvider", "CPUExecutionProvider"]
         self.face_app = FaceAnalysis(name=settings.face_model, providers=providers)
         self.face_app.prepare(ctx_id=ctx, det_size=(640, 640))
 
         self.index = faiss.IndexFlatIP(settings.embedding_dim)
-        self.meta: dict[int, str] = {}  # index_pos -> face_id string
-        self.next_id = 1
-
         self._load_index()
 
     def _load_index(self):
+        if self.index is None:
+            return
         if os.path.exists(settings.faiss_index_file):
             self.index = faiss.read_index(settings.faiss_index_file)
             with open(settings.faiss_meta_file, "rb") as f:
@@ -42,6 +60,8 @@ class FaceRecognizer:
                 self.next_id = (max(int_keys) if int_keys else 0) + 1
 
     def _save_index(self):
+        if self.index is None:
+            return
         os.makedirs(os.path.dirname(settings.faiss_index_file), exist_ok=True)
         faiss.write_index(self.index, settings.faiss_index_file)
         with open(settings.faiss_meta_file, "wb") as f:
@@ -52,6 +72,8 @@ class FaceRecognizer:
         Process a person crop image. Returns (face_id_or_None, face_bbox_or_None).
         If a new face is enrolled, saves it and returns the new face_id.
         """
+        if self.face_app is None:
+            return None, None
         faces = self.face_app.get(crop)
         if not faces:
             return None, None

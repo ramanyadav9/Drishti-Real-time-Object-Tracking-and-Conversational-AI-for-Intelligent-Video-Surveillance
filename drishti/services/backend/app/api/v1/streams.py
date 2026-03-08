@@ -6,13 +6,26 @@ Serves annotated video frames from running AI processors.
 
 import time
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
+from jose import JWTError, jwt as jose_jwt
 
 from app.core.security import get_current_user, User
 from app.services.camera_manager import get_processor
+from app.config import get_settings
 
 router = APIRouter(prefix="/streams", tags=["streams"])
+
+
+def _verify_token_param(token: str | None):
+    """Verify JWT from query param (for streaming endpoints that can't use headers)."""
+    if not token:
+        raise HTTPException(status_code=401, detail="Token required")
+    settings = get_settings()
+    try:
+        jose_jwt.decode(token, settings.jwt_secret, algorithms=[settings.jwt_algorithm])
+    except (JWTError, ValueError, TypeError):
+        raise HTTPException(status_code=401, detail="Invalid token")
 
 
 def _mjpeg_generator(camera_id: int):
@@ -41,8 +54,9 @@ def _mjpeg_generator(camera_id: int):
 @router.get("/{camera_id}/mjpeg")
 async def mjpeg_stream(
     camera_id: int,
-    current_user: User = Depends(get_current_user),
+    token: str = Query(default=None),
 ):
+    _verify_token_param(token)
     processor = get_processor(camera_id)
     if not processor or not processor.running:
         raise HTTPException(status_code=404, detail="Camera not running")
@@ -56,9 +70,10 @@ async def mjpeg_stream(
 @router.get("/{camera_id}/snapshot")
 async def get_snapshot(
     camera_id: int,
-    current_user: User = Depends(get_current_user),
+    token: str = Query(default=None),
 ):
     """Get a single JPEG snapshot from a running camera."""
+    _verify_token_param(token)
     import cv2
 
     processor = get_processor(camera_id)

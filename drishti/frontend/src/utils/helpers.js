@@ -1,5 +1,8 @@
 export function timeAgo(dateStr) {
-  const seconds = Math.floor((Date.now() - new Date(dateStr)) / 1000)
+  // Backend sends UTC timestamps without 'Z' suffix — append it so JS parses as UTC
+  const utcStr = dateStr.endsWith('Z') || dateStr.includes('+') ? dateStr : dateStr + 'Z'
+  const seconds = Math.floor((Date.now() - new Date(utcStr)) / 1000)
+  if (seconds < 0) return 'just now'
   if (seconds < 60) return `${seconds}s ago`
   const minutes = Math.floor(seconds / 60)
   if (minutes < 60) return `${minutes}m ago`
@@ -9,7 +12,8 @@ export function timeAgo(dateStr) {
 }
 
 export function formatDate(dateStr) {
-  return new Date(dateStr).toLocaleString()
+  const utcStr = dateStr.endsWith('Z') || dateStr.includes('+') ? dateStr : dateStr + 'Z'
+  return new Date(utcStr).toLocaleString()
 }
 
 export function severityBadge(severity) {

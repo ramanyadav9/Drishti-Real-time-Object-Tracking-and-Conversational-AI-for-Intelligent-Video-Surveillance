@@ -5,11 +5,13 @@ Orchestrates: Frame Grab -> YOLO Detect -> ByteTrack -> Face/Pose -> Zones -> Ev
 Each camera gets its own DrishtiProcessor instance running in a thread.
 """
 
+import logging
 import os
-import asyncio
 import threading
 import time
 from queue import Queue, Empty
+
+logger = logging.getLogger(__name__)
 from typing import Optional
 
 import cv2
@@ -22,7 +24,7 @@ from app.ai.face_recognition import FaceRecognizer
 from app.ai.pose_detector import PoseDetector
 from app.ai.zone_checker import ZoneChecker
 from app.services.track_state import TrackStateManager
-from app.services.event_processor import create_event, build_description
+from app.services.event_processor import queue_event, build_description
 
 settings = get_settings()
 
@@ -33,21 +35,82 @@ SEVERITY = {
     "zone_exit": settings.severity_zone_exit,
     "loitering_alert": settings.severity_loitering_alert,
     "restricted_breach": settings.severity_restricted_breach,
+    "occupancy_summary": 1,
 }
 
 
 class FrameGrabber:
-    """Threaded frame reader with reconnection. Ported from model_best.py:508-548."""
+    """Threaded frame reader with reconnection. Ported from model_best.py:508-548.
+    Supports local cameras, RTSP, HTTP MJPEG streams (IP Webcam), and YouTube URLs."""
+
+    # YouTube URL patterns
+    _YT_PATTERNS = ("youtube.com/", "youtu.be/", "youtube.com/live/")
 
     def __init__(self, source):
         self.source = source
-        self.cap = self._open_capture(source)
         self.stopped = False
         self.queue: Queue = Queue(maxsize=50)
+        self.cap = None
+        self._is_http = isinstance(source, str) and source.startswith("http")
+        self._is_youtube = isinstance(source, str) and any(p in source for p in self._YT_PATTERNS)
+
+        # Resolve YouTube URL to direct stream URL
+        if self._is_youtube:
+            self.source = self._resolve_youtube(source)
+            self._is_http = False  # YouTube gives a direct URL that OpenCV/FFMPEG can handle
+
+        if not self._is_http:
+            self.cap = self._open_capture(self.source)
+
+    @staticmethod
+    def _resolve_youtube(url: str) -> str:
+        """Use yt-dlp to extract the best direct stream URL from a YouTube link."""
+        try:
+            import yt_dlp
+        except ImportError:
+            raise ValueError(
+                "yt-dlp is required for YouTube streams. Install it: pip install yt-dlp"
+            )
+
+        logger.info(f"Resolving YouTube URL: {url}")
+        ydl_opts = {
+            "format": "best[height<=720][ext=mp4]/best[height<=720]/best",
+            "quiet": True,
+            "no_warnings": True,
+        }
+        try:
+            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+                info = ydl.extract_info(url, download=False)
+                stream_url = info.get("url")
+                if not stream_url:
+                    # For live streams, check formats
+                    formats = info.get("formats", [])
+                    # Prefer HLS/m3u8 for live streams
+                    for f in reversed(formats):
+                        if f.get("url") and f.get("height", 0) <= 720:
+                            stream_url = f["url"]
+                            break
+                    if not stream_url and formats:
+                        stream_url = formats[-1].get("url")
+
+                if not stream_url:
+                    raise ValueError("Could not extract stream URL from YouTube")
+
+                logger.info(f"YouTube resolved to direct stream (format: {info.get('format', 'unknown')})")
+                return stream_url
+        except Exception as e:
+            raise ValueError(f"Failed to resolve YouTube URL: {e}")
 
     def _open_capture(self, source) -> cv2.VideoCapture:
         if os.name == "nt" and isinstance(source, int):
             cap = cv2.VideoCapture(source, cv2.CAP_DSHOW)
+            if not cap.isOpened():
+                cap = cv2.VideoCapture(source)
+        elif isinstance(source, str) and (
+            source.startswith("http") or source.startswith("rtsp")
+        ):
+            # Use FFMPEG for network streams (RTSP, HLS/m3u8 from YouTube, etc.)
+            cap = cv2.VideoCapture(source, cv2.CAP_FFMPEG)
             if not cap.isOpened():
                 cap = cv2.VideoCapture(source)
         else:
@@ -60,13 +123,105 @@ class FrameGrabber:
         threading.Thread(target=self._read_loop, daemon=True).start()
         return self
 
-    def _read_loop(self):
+    def _get_mjpeg_url(self) -> str:
+        """Normalize HTTP URL to MJPEG video endpoint."""
+        url = self.source
+        if "/shot.jpg" in url:
+            url = url.rsplit("/", 1)[0] + "/video"
+        elif not url.endswith("/video") and not url.endswith("/videofeed"):
+            url = url.rstrip("/") + "/video"
+        return url
+
+    def _http_mjpeg_loop(self):
+        """Read frames from HTTP MJPEG stream by parsing JPEG byte boundaries.
+        Works like a browser - finds FFD8 (start) and FFD9 (end) JPEG markers."""
+        import urllib.request
+
+        url = self._get_mjpeg_url()
+        logger.info(f"MJPEG stream connecting to: {url}")
+
         while not self.stopped:
-            ret, frame = self.cap.read()
-            if not ret:
-                self.cap.release()
+            try:
+                stream = urllib.request.urlopen(url, timeout=10)
+                buf = b""
+                while not self.stopped:
+                    chunk = stream.read(8192)
+                    if not chunk:
+                        break
+                    buf += chunk
+
+                    # Prevent buffer from growing unbounded — trim junk before first JPEG
+                    first_start = buf.find(b"\xff\xd8")
+                    if first_start > 0:
+                        buf = buf[first_start:]
+                    elif first_start == -1:
+                        # No JPEG start found, keep only last 2 bytes (might be split marker)
+                        buf = buf[-2:] if len(buf) > 2 else buf
+                        continue
+
+                    # Extract the latest complete JPEG frame (skip older ones to stay real-time)
+                    last_frame = None
+                    while True:
+                        start = buf.find(b"\xff\xd8")
+                        end = buf.find(b"\xff\xd9")
+                        if start == -1 or end == -1 or end <= start:
+                            break
+                        jpg_bytes = buf[start:end + 2]
+                        buf = buf[end + 2:]
+                        last_frame = jpg_bytes
+
+                    # Only decode and queue the most recent frame (drop older ones)
+                    if last_frame is not None:
+                        arr = np.frombuffer(last_frame, dtype=np.uint8)
+                        frame = cv2.imdecode(arr, cv2.IMREAD_COLOR)
+                        if frame is not None:
+                            if self.queue.full():
+                                try:
+                                    self.queue.get_nowait()
+                                except Empty:
+                                    pass
+                            self.queue.put(frame)
+
+                    # Safety: cap buffer size to prevent memory buildup
+                    if len(buf) > 500_000:
+                        buf = buf[-2:]
+
+                stream.close()
+            except Exception as e:
+                logger.warning(f"MJPEG stream error: {e}, reconnecting in 2s...")
+            if not self.stopped:
                 time.sleep(2)
-                self.cap = self._open_capture(self.source)
+
+    def _read_loop(self):
+        if self._is_http:
+            self._http_mjpeg_loop()
+            return
+
+        while not self.stopped:
+            try:
+                ret, frame = self.cap.read()
+            except Exception as e:
+                logger.warning(f"Frame read error: {e}, reconnecting in 2s...")
+                try:
+                    self.cap.release()
+                except Exception:
+                    pass
+                time.sleep(2)
+                try:
+                    self.cap = self._open_capture(self.source)
+                except Exception:
+                    pass
+                continue
+            if not ret:
+                try:
+                    self.cap.release()
+                except Exception:
+                    pass
+                time.sleep(2)
+                try:
+                    self.cap = self._open_capture(self.source)
+                except Exception:
+                    pass
                 continue
             if self.queue.full():
                 try:
@@ -83,7 +238,8 @@ class FrameGrabber:
 
     def stop(self):
         self.stopped = True
-        self.cap.release()
+        if self.cap is not None:
+            self.cap.release()
 
 
 class AsyncWorker:
@@ -151,20 +307,17 @@ class DrishtiProcessor:
         self.loitering_timers: dict[int, dict[int, float]] = {}
         self.loitering_alerted: dict[int, dict[int, bool]] = {}
 
+        # Summary tracking — write one summary event per interval instead of per-person spam
+        self._last_summary_time: float = 0.0
+        self._summary_interval: float = 30.0  # write summary every 30 seconds
+        self._total_unique_tracks: set[int] = set()  # all track IDs ever seen
+
         # Async worker for face/pose
         self.worker = AsyncWorker(self._async_face_pose)
 
-        # Event loop for async DB writes
-        self._loop = asyncio.new_event_loop()
-        threading.Thread(target=self._run_event_loop, daemon=True).start()
-
-    def _run_event_loop(self):
-        asyncio.set_event_loop(self._loop)
-        self._loop.run_forever()
-
     def _fire_event(self, **kwargs):
-        """Schedule an async event creation from a sync context."""
-        asyncio.run_coroutine_threadsafe(create_event(**kwargs), self._loop)
+        """Thread-safe: queue an event for async DB write on the main loop."""
+        queue_event(**kwargs)
 
     def start(self):
         self.running = True
@@ -252,29 +405,44 @@ class DrishtiProcessor:
                 if face_box is not None:
                     self.track_manager.update_face_box(tid, face_box)
 
-            # 3. Initialize new tracks + periodic detection logs
+            # 3. Initialize new tracks + periodic summary
             for tid in detections.tracker_id:
                 state, is_new = self.track_manager.get_or_create(tid)
                 if is_new:
-                    self._fire_event(
-                        event_type="detection",
-                        camera_id=self.camera_id,
-                        person_name=f"Track_{tid}",
-                        posture="Unknown",
-                        severity=SEVERITY["detection"],
-                        description=f"New person detected (Track {tid})",
-                    )
-                elif self.track_manager.should_log_detection(tid, settings.detection_log_interval_sec):
-                    pid = state.face_id
-                    pname = self.name_cache.get(pid, pid if pid else f"Track_{tid}")
-                    self._fire_event(
-                        event_type="detection",
-                        camera_id=self.camera_id,
-                        face_id=pid,
-                        person_name=pname,
-                        posture=state.pose,
-                        severity=SEVERITY["detection"],
-                    )
+                    self._total_unique_tracks.add(tid)
+
+            # Write a single summary event every _summary_interval seconds
+            # instead of spamming per-person detection events
+            now_ts = time.time()
+            if now_ts - self._last_summary_time >= self._summary_interval:
+                self._last_summary_time = now_ts
+                person_count = len(detections.tracker_id)
+                total_unique = len(self._total_unique_tracks)
+
+                # Collect zone occupancy for summary
+                zone_occupancy = {}
+                for zone in self.zones:
+                    z_pts = self.zone_checker.normalize_to_pixels(zone["points"], w, h)
+                    count = 0
+                    for bbox in detections.xyxy:
+                        x1, y1, x2, y2 = map(int, bbox)
+                        if self.zone_checker.check_person_in_zone((x1, y1, x2, y2), z_pts):
+                            count += 1
+                    zone_occupancy[zone["name"]] = count
+
+                self._fire_event(
+                    event_type="occupancy_summary",
+                    camera_id=self.camera_id,
+                    severity=1,
+                    description=f"{person_count} people in frame, {total_unique} total unique tracked",
+                    metadata_json={
+                        "person_count": person_count,
+                        "total_unique_tracks": total_unique,
+                        "zone_occupancy": zone_occupancy,
+                        "active_track_ids": list(detections.tracker_id),
+                        "frame_size": [w, h],
+                    },
+                )
 
             # 4. Zone logic
             overlay = frame.copy()
@@ -319,6 +487,11 @@ class DrishtiProcessor:
                                 posture=ppose,
                                 severity=SEVERITY["zone_entry"],
                                 description=build_description("zone_entry", zone_name=zone["name"]),
+                                metadata_json={
+                                    "track_id": int(tid),
+                                    "bbox": [x1, y1, x2, y2],
+                                    "person_count_in_frame": len(detections.tracker_id),
+                                },
                             )
 
                         # Restricted zone
@@ -337,6 +510,11 @@ class DrishtiProcessor:
                                     posture=ppose,
                                     severity=SEVERITY["restricted_breach"],
                                     description=build_description("restricted_breach", zone_name=zone["name"]),
+                                    metadata_json={
+                                        "track_id": int(tid),
+                                        "bbox": [x1, y1, x2, y2],
+                                        "person_count_in_frame": len(detections.tracker_id),
+                                    },
                                 )
                                 self.loitering_alerted.setdefault(tid, {})[zone["id"]] = True
 
@@ -363,6 +541,13 @@ class DrishtiProcessor:
                                         severity=SEVERITY["loitering_alert"],
                                         loitering_seconds=int(elapsed),
                                         description=build_description("loitering_alert", zone_name=zone["name"], loitering_seconds=int(elapsed)),
+                                        metadata_json={
+                                            "track_id": int(tid),
+                                            "bbox": [x1, y1, x2, y2],
+                                            "loitering_seconds": int(elapsed),
+                                            "threshold": zone.get("threshold", 10),
+                                            "person_count_in_frame": len(detections.tracker_id),
+                                        },
                                     )
                                     self.loitering_alerted.setdefault(tid, {})[zone["id"]] = True
 

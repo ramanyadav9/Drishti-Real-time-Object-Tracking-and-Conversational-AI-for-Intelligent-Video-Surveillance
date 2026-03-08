@@ -2,21 +2,45 @@
 Drishti - Pose Detector
 Ported from model_best.py:979-993 MediaPipe pose estimation.
 Classifies posture as Standing, Sitting, or Lying.
+Supports both legacy (mp.solutions) and new (mp.tasks) MediaPipe APIs.
 """
 
+import logging
 from typing import Optional
 
 import cv2
 import numpy as np
-import mediapipe as mp
+
+logger = logging.getLogger(__name__)
+
+# Detect which MediaPipe API is available
+_HAS_SOLUTIONS = False
+try:
+    import mediapipe as mp
+    _test = mp.solutions.pose.Pose
+    _HAS_SOLUTIONS = True
+except Exception:
+    logger.warning("mediapipe.solutions not available - pose detection will be disabled")
 
 
 class PoseDetector:
     def __init__(self):
-        self.pose = mp.solutions.pose.Pose(model_complexity=0)
-        self._landmark = mp.solutions.pose.PoseLandmark
+        self.pose = None
+        self._landmark = None
+
+        if _HAS_SOLUTIONS:
+            self.pose = mp.solutions.pose.Pose(model_complexity=0)
+            self._landmark = mp.solutions.pose.PoseLandmark
+            logger.info("PoseDetector: using mediapipe.solutions API")
+        else:
+            logger.warning("PoseDetector: mediapipe.solutions not available. "
+                           "Pose detection disabled. Install mediapipe<0.10.21 "
+                           "or pip install mediapipe==0.10.14 for full support.")
 
     def detect_pose(self, crop: np.ndarray) -> Optional[str]:
+        if self.pose is None:
+            return None
+
         rgb = cv2.cvtColor(crop, cv2.COLOR_BGR2RGB)
         result = self.pose.process(rgb)
 
@@ -41,4 +65,5 @@ class PoseDetector:
         return "Standing"
 
     def close(self):
-        self.pose.close()
+        if self.pose is not None:
+            self.pose.close()

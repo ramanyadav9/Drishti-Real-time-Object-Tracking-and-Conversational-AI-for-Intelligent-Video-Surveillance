@@ -100,6 +100,7 @@ export default function Zones() {
         title={editingZone ? 'Edit Zone' : 'Create Zone'}
         open={editorOpen}
         onClose={handleCancel}
+        size="max-w-4xl"
       >
         <ZoneEditor
           zone={editingZone}

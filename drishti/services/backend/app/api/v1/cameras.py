@@ -3,6 +3,11 @@ Drishti - Camera CRUD + Start/Stop API
 Ported from app6.py:1616-1711.
 """
 
+import logging
+import traceback
+
+logger = logging.getLogger(__name__)
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from typing import Optional
@@ -153,6 +158,7 @@ async def start_camera(
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
     except Exception as e:
+        logger.error(f"Failed to start camera {camera_id}:\n{traceback.format_exc()}")
         raise HTTPException(status_code=500, detail=f"Failed to start camera: {e}")
 
 
