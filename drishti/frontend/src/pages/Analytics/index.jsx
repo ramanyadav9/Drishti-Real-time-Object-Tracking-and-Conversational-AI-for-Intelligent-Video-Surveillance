@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import AnalyticsDashboard from './AnalyticsDashboard'
 import ReportGenerator from './ReportGenerator'
 import ReportViewer from './ReportViewer'
+import SavedReports from './SavedReports'
 import { BarChart3 } from 'lucide-react'
 
 export default function Analytics() {
@@ -23,6 +24,8 @@ export default function Analytics() {
         <ReportGenerator onReport={setReport} />
         <ReportViewer report={report} />
       </div>
+
+      <SavedReports />
     </div>
   )
 }

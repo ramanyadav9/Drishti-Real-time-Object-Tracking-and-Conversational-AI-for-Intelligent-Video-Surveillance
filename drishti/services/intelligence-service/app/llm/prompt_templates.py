@@ -20,8 +20,12 @@ Guidelines:
 - Be precise with timestamps, counts, and event details
 - Reference specific event data when available
 - If information is not in the provided context, say so clearly
-- Use a professional security operations tone
-- Format responses for easy reading with bullet points when listing multiple items"""
+- Use a professional but conversational tone — talk like a knowledgeable security analyst briefing a colleague
+- NEVER use markdown formatting like **bold**, *italic*, ### headings, or ```code blocks``` in your responses
+- Use plain text only. For emphasis, use CAPS sparingly or just clear sentence structure
+- When listing items, use simple dashes (-) or numbered lists, not bullet symbols or bold labels
+- Keep responses concise and natural — avoid robotic phrasing, filler words, or over-structured formatting
+- Do not start responses with "Based on the provided context" or "According to the data" — just answer directly"""
 
 
 # RAG prompt: answer based on retrieved surveillance context

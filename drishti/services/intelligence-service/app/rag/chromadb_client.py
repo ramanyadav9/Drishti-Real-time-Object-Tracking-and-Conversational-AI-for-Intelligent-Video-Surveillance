@@ -1,19 +1,21 @@
 """
 Drishti Intelligence Service - ChromaDB Client
 Persistent vector store for surveillance event embeddings.
+Uses ChromaDB's built-in default embedding (all-MiniLM-L6-v2 via ONNX, runs locally).
 """
 
 import os
 import logging
 import chromadb
 from langchain_chroma import Chroma
-from langchain_ollama import OllamaEmbeddings
+from chromadb.utils.embedding_functions import DefaultEmbeddingFunction
 from app.config import get_settings
 
 logger = logging.getLogger(__name__)
 
 _chroma_client: chromadb.ClientAPI | None = None
 _vectorstore: Chroma | None = None
+_embedding_fn: DefaultEmbeddingFunction | None = None
 
 COLLECTION_NAME = "surveillance_events"
 
@@ -33,15 +35,27 @@ def get_collection() -> chromadb.Collection:
     return client.get_or_create_collection(name=COLLECTION_NAME)
 
 
-def get_embeddings() -> OllamaEmbeddings:
-    settings = get_settings()
-    return OllamaEmbeddings(
-        model=settings.embedding_model,
-        base_url=settings.ollama_base_url,
-        client_kwargs={
-            "headers": {"Authorization": f"Bearer {settings.ollama_api_key}"},
-        },
-    )
+def _get_local_embedding_fn():
+    """Get ChromaDB's built-in local embedding function (all-MiniLM-L6-v2 via ONNX).
+    Runs entirely on your machine — no API calls needed."""
+    global _embedding_fn
+    if _embedding_fn is None:
+        _embedding_fn = DefaultEmbeddingFunction()
+        logger.info("Local embedding model loaded (all-MiniLM-L6-v2)")
+    return _embedding_fn
+
+
+class _LangChainEmbeddingWrapper:
+    """Wraps ChromaDB's local embedding function for LangChain Chroma compatibility."""
+
+    def __init__(self):
+        self._fn = _get_local_embedding_fn()
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        return self._fn(texts)
+
+    def embed_query(self, text: str) -> list[float]:
+        return self._fn([text])[0]
 
 
 def get_vectorstore() -> Chroma:
@@ -50,7 +64,7 @@ def get_vectorstore() -> Chroma:
         settings = get_settings()
         _vectorstore = Chroma(
             collection_name=COLLECTION_NAME,
-            embedding_function=get_embeddings(),
+            embedding_function=_LangChainEmbeddingWrapper(),
             persist_directory=settings.chromadb_path,
         )
         logger.info(f"LangChain Chroma vectorstore ready (collection: {COLLECTION_NAME})")

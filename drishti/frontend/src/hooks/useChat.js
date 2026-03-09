@@ -22,6 +22,7 @@ export default function useChat() {
   const [sessions, setSessions] = useState(() => loadSessions())
   const [activeSessionId, setActiveSessionId] = useState(null)
   const [loading, setLoading] = useState(false)
+  const [reportLoading, setReportLoading] = useState(false)
   const sessionRef = useRef(null)
 
   // Sync activeSessionId with ref
@@ -85,10 +86,11 @@ export default function useChat() {
       const title = newMsgs.length === 1 ? text.slice(0, 50) : null
       updateSession(sid || currentId, finalMsgs, title)
 
-    } catch {
+    } catch (err) {
       const errorMsg = {
         role: 'assistant',
-        text: 'Error contacting intelligence service. Make sure it is running on port 8100.',
+        text: 'Unable to reach Drishti Intelligence right now. Please try again in a moment.',
+        isError: true,
       }
       const sid = currentId || 'error-session'
       if (!currentId) {
@@ -123,6 +125,35 @@ export default function useChat() {
     }
   }, [activeSessionId])
 
+  const generateReport = useCallback(async () => {
+    const sid = sessionRef.current
+    if (!sid) return null
+
+    setReportLoading(true)
+    try {
+      // Generate report on backend
+      await chatApi.generateReport(sid)
+
+      // Download the PDF
+      const blob = await chatApi.downloadReport(sid)
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `drishti_report_${sid.slice(0, 8)}.pdf`
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      URL.revokeObjectURL(url)
+
+      return true
+    } catch (err) {
+      console.error('Report generation failed:', err)
+      return false
+    } finally {
+      setReportLoading(false)
+    }
+  }, [])
+
   // Get sorted session list (most recent first)
   const sessionList = Object.entries(sessions)
     .map(([id, data]) => ({ id, title: data.title || 'Chat', messageCount: data.messages?.length || 0, updatedAt: data.updatedAt || 0 }))
@@ -131,10 +162,12 @@ export default function useChat() {
   return {
     messages,
     loading,
+    reportLoading,
     send,
     newChat,
     switchSession,
     deleteSession,
+    generateReport,
     activeSessionId,
     sessionList,
   }

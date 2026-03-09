@@ -19,7 +19,9 @@ export default function MessageBubble({ message }) {
           className={`px-4 py-2.5 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap ${
             isUser
               ? 'bg-drishti-600 text-white rounded-br-md'
-              : 'bg-gray-700 text-gray-200 rounded-bl-md'
+              : message.isError
+                ? 'bg-red-900/30 text-red-300 rounded-bl-md border border-red-800/40'
+                : 'bg-gray-700 text-gray-200 rounded-bl-md'
           }`}
         >
           {message.text}

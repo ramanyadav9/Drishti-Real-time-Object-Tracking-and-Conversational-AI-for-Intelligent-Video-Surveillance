@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { Shield, Plus } from 'lucide-react'
 import useZones from '../../hooks/useZones'
 import { zoneApi } from '../../services/zoneApi'
@@ -12,6 +12,8 @@ export default function Zones() {
   const { zones, loading, refresh } = useZones()
   const [editorOpen, setEditorOpen] = useState(false)
   const [editingZone, setEditingZone] = useState(null)
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null)
+  const timerRef = useRef(null)
 
   const handleAdd = () => {
     setEditingZone(null)
@@ -24,7 +26,13 @@ export default function Zones() {
   }
 
   const handleDelete = async (zone) => {
-    if (!window.confirm(`Delete zone "${zone.name}"? This cannot be undone.`)) return
+    if (confirmDeleteId !== zone.id) {
+      setConfirmDeleteId(zone.id)
+      clearTimeout(timerRef.current)
+      timerRef.current = setTimeout(() => setConfirmDeleteId(null), 3000)
+      return
+    }
+    setConfirmDeleteId(null)
     try {
       await zoneApi.delete(zone.id)
       refresh()
@@ -92,7 +100,7 @@ export default function Zones() {
           </Button>
         </div>
       ) : (
-        <ZoneList zones={zones} onEdit={handleEdit} onDelete={handleDelete} />
+        <ZoneList zones={zones} onEdit={handleEdit} onDelete={handleDelete} confirmDeleteId={confirmDeleteId} />
       )}
 
       {/* Editor Modal */}

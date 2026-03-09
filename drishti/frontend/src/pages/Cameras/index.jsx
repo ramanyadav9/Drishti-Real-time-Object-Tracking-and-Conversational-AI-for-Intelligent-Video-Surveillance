@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef } from 'react'
 import { Plus } from 'lucide-react'
 import useCamera from '../../hooks/useCamera'
 import Loading from '../../components/common/Loading'
@@ -12,6 +12,8 @@ export default function CamerasPage() {
   const { cameras, loading, refresh } = useCamera()
   const [addOpen, setAddOpen] = useState(false)
   const [selectedId, setSelectedId] = useState(null)
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null)
+  const timerRef = useRef(null)
 
   const handleAction = useCallback(async (action, camera) => {
     try {
@@ -19,14 +21,21 @@ export default function CamerasPage() {
       else if (action === 'stop') await cameraApi.stop(camera.id)
       else if (action === 'restart') await cameraApi.restart(camera.id)
       else if (action === 'delete') {
-        if (!window.confirm(`Delete camera "${camera.name}"?`)) return
+        // Inline confirm: first click sets confirm state, second click deletes
+        if (confirmDeleteId !== camera.id) {
+          setConfirmDeleteId(camera.id)
+          clearTimeout(timerRef.current)
+          timerRef.current = setTimeout(() => setConfirmDeleteId(null), 3000)
+          return
+        }
+        setConfirmDeleteId(null)
         await cameraApi.delete(camera.id)
       }
       refresh()
     } catch (err) {
       console.error(`Camera ${action} failed:`, err)
     }
-  }, [refresh])
+  }, [refresh, confirmDeleteId])
 
   if (loading) return <Loading text="Loading cameras..." />
 
@@ -75,6 +84,7 @@ export default function CamerasPage() {
           cameras={cameras}
           onSelect={(camera) => setSelectedId(camera.id)}
           onAction={handleAction}
+          confirmDeleteId={confirmDeleteId}
         />
       )}
 

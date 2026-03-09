@@ -6,6 +6,11 @@ export default defineConfig({
   server: {
     port: 3000,
     proxy: {
+      '/intel': {
+        target: 'http://localhost:8100',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/intel/, ''),
+      },
       '/api': {
         target: 'http://localhost:8000',
         changeOrigin: true,

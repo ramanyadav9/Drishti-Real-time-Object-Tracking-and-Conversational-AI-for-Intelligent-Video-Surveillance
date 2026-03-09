@@ -2,7 +2,7 @@ import { Play, Square, RotateCcw, Trash2, MapPin } from 'lucide-react'
 import { cameraApi } from '../../services/cameraApi'
 import { CAMERA_STATUSES } from '../../utils/constants'
 
-export default function CameraCard({ camera, onSelect, onAction }) {
+export default function CameraCard({ camera, onSelect, onAction, isConfirmingDelete }) {
   const status = CAMERA_STATUSES[camera.status] || CAMERA_STATUSES.stopped
   const isRunning = camera.status === 'running'
 
@@ -79,10 +79,15 @@ export default function CameraCard({ camera, onSelect, onAction }) {
           )}
           <button
             onClick={() => onAction('delete')}
-            className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-red-900/60 text-gray-400 hover:text-red-400 text-xs transition-colors"
-            title="Delete"
+            className={`ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-colors ${
+              isConfirmingDelete
+                ? 'bg-red-600 text-white hover:bg-red-700'
+                : 'bg-gray-800 hover:bg-red-900/60 text-gray-400 hover:text-red-400'
+            }`}
+            title={isConfirmingDelete ? 'Click again to confirm' : 'Delete'}
           >
             <Trash2 className="w-3.5 h-3.5" />
+            {isConfirmingDelete && <span>Confirm?</span>}
           </button>
         </div>
       </div>

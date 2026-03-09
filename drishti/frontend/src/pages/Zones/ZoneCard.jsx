@@ -5,7 +5,7 @@ const typeBadge = {
   loitering: 'bg-orange-500/20 text-orange-400 border-orange-500/30',
 }
 
-export default function ZoneCard({ zone, onEdit, onDelete }) {
+export default function ZoneCard({ zone, onEdit, onDelete, isConfirmingDelete }) {
   const pointCount = Array.isArray(zone.points) ? zone.points.length : 0
   const badgeClass = typeBadge[zone.zone_type] || 'bg-gray-500/20 text-gray-400 border-gray-500/30'
 
@@ -54,10 +54,14 @@ export default function ZoneCard({ zone, onEdit, onDelete }) {
         </button>
         <button
           onClick={() => onDelete(zone)}
-          className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-red-400 transition-colors"
+          className={`flex items-center gap-1.5 text-xs transition-colors ${
+            isConfirmingDelete
+              ? 'text-red-400 bg-red-900/40 px-2 py-0.5 rounded'
+              : 'text-gray-400 hover:text-red-400'
+          }`}
         >
           <Trash2 className="w-3.5 h-3.5" />
-          Delete
+          {isConfirmingDelete ? 'Confirm?' : 'Delete'}
         </button>
       </div>
     </div>

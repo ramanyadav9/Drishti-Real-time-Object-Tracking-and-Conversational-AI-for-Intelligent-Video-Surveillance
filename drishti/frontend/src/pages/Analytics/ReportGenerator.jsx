@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FileText, Calendar, Loader2 } from 'lucide-react'
+import { FileText, Calendar, Loader2, Download } from 'lucide-react'
 import Button from '../../components/common/Button'
 import { reportsApi } from '../../services/analyticsApi'
 
@@ -15,6 +15,7 @@ export default function ReportGenerator({ onReport }) {
   const [dateTo, setDateTo] = useState('')
   const [zoneName, setZoneName] = useState('')
   const [loading, setLoading] = useState(false)
+  const [pdfLoading, setPdfLoading] = useState(false)
   const [error, setError] = useState('')
 
   const handleGenerate = async () => {
@@ -32,6 +33,31 @@ export default function ReportGenerator({ onReport }) {
       setError(e.message || 'Failed to generate report')
     } finally {
       setLoading(false)
+    }
+  }
+
+  const handleDownloadPdf = async () => {
+    setPdfLoading(true)
+    setError('')
+    try {
+      const blob = await reportsApi.generatePdf(
+        type,
+        dateFrom || null,
+        dateTo || null,
+        zoneName || null,
+      )
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `drishti_${type}_report.pdf`
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      URL.revokeObjectURL(url)
+    } catch (e) {
+      setError(e.message || 'Failed to generate PDF')
+    } finally {
+      setPdfLoading(false)
     }
   }
 
@@ -99,21 +125,36 @@ export default function ReportGenerator({ onReport }) {
           </div>
         )}
 
-        <Button
-          variant="primary"
-          onClick={handleGenerate}
-          disabled={loading}
-          className="w-full"
-        >
-          {loading ? (
-            <span className="flex items-center justify-center gap-2">
+        <div className="flex gap-2">
+          <Button
+            variant="primary"
+            onClick={handleGenerate}
+            disabled={loading || pdfLoading}
+            className="flex-1"
+          >
+            {loading ? (
+              <span className="flex items-center justify-center gap-2">
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Generating...
+              </span>
+            ) : (
+              'Preview Report'
+            )}
+          </Button>
+          <Button
+            variant="secondary"
+            onClick={handleDownloadPdf}
+            disabled={loading || pdfLoading}
+            className="px-3"
+            title="Download as PDF"
+          >
+            {pdfLoading ? (
               <Loader2 className="w-4 h-4 animate-spin" />
-              Generating...
-            </span>
-          ) : (
-            'Generate Report'
-          )}
-        </Button>
+            ) : (
+              <Download className="w-4 h-4" />
+            )}
+          </Button>
+        </div>
 
         {error && (
           <p className="text-xs text-red-400 text-center">{error}</p>

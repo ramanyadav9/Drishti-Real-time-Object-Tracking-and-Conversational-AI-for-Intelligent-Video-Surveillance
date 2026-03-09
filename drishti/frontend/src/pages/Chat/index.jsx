@@ -1,4 +1,5 @@
-import { MessageSquare, Plus, Trash2, MessageCircle } from 'lucide-react'
+import { useState } from 'react'
+import { MessageSquare, Plus, Trash2, MessageCircle, FileDown, Loader2, X } from 'lucide-react'
 import useChat from '../../hooks/useChat'
 import ChatWindow from './ChatWindow'
 
@@ -6,13 +7,30 @@ export default function Chat() {
   const {
     messages,
     loading,
+    reportLoading,
     send,
     newChat,
     switchSession,
     deleteSession,
+    generateReport,
     activeSessionId,
     sessionList,
   } = useChat()
+
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null)
+
+  const handleDelete = (id) => {
+    if (confirmDeleteId === id) {
+      // Second click — actually delete
+      deleteSession(id)
+      setConfirmDeleteId(null)
+    } else {
+      // First click — show confirm state
+      setConfirmDeleteId(id)
+      // Auto-reset after 3 seconds
+      setTimeout(() => setConfirmDeleteId(prev => prev === id ? null : prev), 3000)
+    }
+  }
 
   return (
     <div className="flex flex-col h-[calc(100vh-8rem)]">
@@ -52,25 +70,71 @@ export default function Chat() {
                 <div
                   key={s.id}
                   className={`group flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer transition-colors text-sm ${
-                    activeSessionId === s.id
-                      ? 'bg-drishti-600/20 text-drishti-300 border border-drishti-600/30'
-                      : 'text-gray-400 hover:bg-gray-700/50 hover:text-gray-200 border border-transparent'
+                    confirmDeleteId === s.id
+                      ? 'bg-red-900/30 text-red-300 border border-red-800/40'
+                      : activeSessionId === s.id
+                        ? 'bg-drishti-600/20 text-drishti-300 border border-drishti-600/30'
+                        : 'text-gray-400 hover:bg-gray-700/50 hover:text-gray-200 border border-transparent'
                   }`}
-                  onClick={() => switchSession(s.id)}
+                  onClick={() => confirmDeleteId === s.id ? setConfirmDeleteId(null) : switchSession(s.id)}
                 >
                   <MessageCircle className="w-3.5 h-3.5 shrink-0" />
-                  <span className="flex-1 truncate text-xs">{s.title}</span>
-                  <button
-                    onClick={(e) => { e.stopPropagation(); deleteSession(s.id) }}
-                    className="opacity-0 group-hover:opacity-100 text-gray-500 hover:text-red-400 transition-all"
-                    title="Delete"
-                  >
-                    <Trash2 className="w-3 h-3" />
-                  </button>
+                  <span className="flex-1 truncate text-xs">
+                    {confirmDeleteId === s.id ? 'Click again to delete' : s.title}
+                  </span>
+                  {confirmDeleteId === s.id ? (
+                    <div className="flex items-center gap-1">
+                      <button
+                        onClick={(e) => { e.stopPropagation(); handleDelete(s.id) }}
+                        className="text-red-400 hover:text-red-300 transition-colors"
+                        title="Confirm delete"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={(e) => { e.stopPropagation(); setConfirmDeleteId(null) }}
+                        className="text-gray-500 hover:text-gray-300 transition-colors"
+                        title="Cancel"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={(e) => { e.stopPropagation(); handleDelete(s.id) }}
+                      className="opacity-0 group-hover:opacity-100 text-gray-500 hover:text-red-400 transition-all"
+                      title="Delete"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  )}
                 </div>
               ))
             )}
           </div>
+
+          {/* Generate Report Button */}
+          {activeSessionId && messages.length >= 2 && (
+            <div className="p-2 border-t border-gray-700/50">
+              <button
+                onClick={generateReport}
+                disabled={reportLoading}
+                className="flex items-center justify-center gap-2 w-full px-3 py-2 bg-orange-600/20 hover:bg-orange-600/30 text-orange-400 text-xs rounded-lg transition-colors border border-orange-600/30 disabled:opacity-50"
+              >
+                {reportLoading ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    Generating...
+                  </>
+                ) : (
+                  <>
+                    <FileDown className="w-3.5 h-3.5" />
+                    Export as PDF Report
+                  </>
+                )}
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Chat Window */}

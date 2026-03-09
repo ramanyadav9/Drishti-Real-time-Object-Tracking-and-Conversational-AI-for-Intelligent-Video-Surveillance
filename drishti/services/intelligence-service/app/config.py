@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     chromadb_path: str = "data/chromadb"
 
     # PostgreSQL (read-only access to backend DB)
-    database_url: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/drishti_db"
+    database_url: str = "postgresql+asyncpg://postgres:12345@localhost:5432/drishti_db"
 
     # Service
     intelligence_port: int = 8100

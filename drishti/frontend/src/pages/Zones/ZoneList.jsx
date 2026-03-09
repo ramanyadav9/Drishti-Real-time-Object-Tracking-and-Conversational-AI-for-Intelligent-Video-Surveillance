@@ -1,6 +1,6 @@
 import ZoneCard from './ZoneCard'
 
-export default function ZoneList({ zones, onEdit, onDelete }) {
+export default function ZoneList({ zones, onEdit, onDelete, confirmDeleteId }) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
       {zones.map((zone) => (
@@ -9,6 +9,7 @@ export default function ZoneList({ zones, onEdit, onDelete }) {
           zone={zone}
           onEdit={onEdit}
           onDelete={onDelete}
+          isConfirmingDelete={confirmDeleteId === zone.id}
         />
       ))}
     </div>
