@@ -30,11 +30,17 @@ except Exception:
 
 
 class FaceRecognizer:
+    # Threshold for matching registered faces (lower = more lenient)
+    REGISTERED_THRESHOLD = 0.35
+    # Threshold below which we still won't auto-enroll if near a registered face
+    REGISTERED_BLOCK_THRESHOLD = 0.30
+
     def __init__(self):
         self.face_app = None
         self.index = None
         self.meta: dict[int, str] = {}
         self.next_id = 1
+        self.registered_face_ids: set[str] = set()  # populated from DB via update_registered_ids()
 
         if not _HAS_INSIGHTFACE:
             logger.warning("FaceRecognizer: running in disabled mode (insightface not available)")
@@ -67,10 +73,18 @@ class FaceRecognizer:
         with open(settings.faiss_meta_file, "wb") as f:
             pickle.dump(self.meta, f)
 
+    def update_registered_ids(self, registered_ids: set[str]):
+        """Update the set of manually registered face IDs (called when name cache refreshes)."""
+        self.registered_face_ids = registered_ids
+
     def process_crop(self, crop: np.ndarray) -> tuple[Optional[str], Optional[np.ndarray]]:
         """
         Process a person crop image. Returns (face_id_or_None, face_bbox_or_None).
-        If a new face is enrolled, saves it and returns the new face_id.
+
+        Two-tier threshold system:
+        - Registered faces (ground truth): 0.35 threshold (lenient - same person, different angles)
+        - Auto-detected faces: settings.similarity_threshold (stricter)
+        - Blocks auto-enrollment if face is close to any registered face (>0.30)
         """
         if self.face_app is None:
             return None, None
@@ -95,9 +109,23 @@ class FaceRecognizer:
         # Search index
         if self.index.ntotal > 0:
             D, I = self.index.search(emb, 1)
-            if D[0][0] > settings.similarity_threshold:
-                face_id = self.meta.get(int(I[0][0]) + 1)
-                return face_id, face_box
+            similarity = D[0][0]
+            matched_face_id = self.meta.get(int(I[0][0]) + 1)
+
+            # Two-tier threshold: lower for registered faces (they are ground truth)
+            is_registered = matched_face_id in self.registered_face_ids
+            threshold = self.REGISTERED_THRESHOLD if is_registered else settings.similarity_threshold
+
+            if similarity > threshold:
+                return matched_face_id, face_box
+
+            # Block auto-enrollment if face is somewhat similar to a registered face
+            # This prevents creating F0016 duplicates of registered F0001
+            if is_registered and similarity > self.REGISTERED_BLOCK_THRESHOLD:
+                logger.debug(
+                    f"Face near registered {matched_face_id} (sim={similarity:.3f}) - returning match instead of enrolling"
+                )
+                return matched_face_id, face_box
 
         # Enroll new face if quality is sufficient
         if face.det_score > settings.face_quality_threshold:
@@ -122,6 +150,64 @@ class FaceRecognizer:
             path = os.path.join(settings.faces_dir, f"{face_id}.jpg")
             cv2.imwrite(path, face_img)
 
+    def register_face_from_image(self, image: np.ndarray) -> tuple[Optional[str], Optional[np.ndarray], str]:
+        """
+        Register a new face from an uploaded image.
+        Returns (face_id or None, face_crop or None, message).
+        """
+        if self.face_app is None:
+            return None, None, "Face recognition is not available"
+
+        faces = self.face_app.get(image)
+        if not faces:
+            return None, None, "No face detected in the image. Please upload a clear photo with a visible face."
+
+        # Pick the largest face
+        face = sorted(faces, key=lambda x: (x.bbox[2] - x.bbox[0]) * (x.bbox[3] - x.bbox[1]))[-1]
+
+        if face.det_score < 0.5:
+            return None, None, "Face quality is too low. Please upload a clearer photo."
+
+        # Compute normalized embedding
+        emb = np.expand_dims(face.embedding, axis=0).astype(np.float32)
+        faiss.normalize_L2(emb)
+
+        # Check for duplicates
+        if self.index is not None and self.index.ntotal > 0:
+            D, I = self.index.search(emb, 1)
+            if D[0][0] > 0.6:
+                existing_id = self.meta.get(int(I[0][0]) + 1, "unknown")
+                return None, None, f"This face is already registered as {existing_id}. Similarity: {D[0][0]:.2f}"
+
+        # Enroll
+        new_face_id = f"F{self.next_id:04d}"
+        if self.index is not None:
+            self.index.add(emb)
+            self.meta[self.next_id] = new_face_id
+            self.next_id += 1
+            self._save_index()
+
+        # Save face crop
+        self._save_face_image(new_face_id, face, image)
+
+        # Get the crop for returning
+        fx1, fy1, fx2, fy2 = face.bbox.astype(int)
+        h, w = image.shape[:2]
+        face_crop = image[max(0, fy1):min(h, fy2), max(0, fx1):min(w, fx2)]
+
+        return new_face_id, face_crop, "Face registered successfully"
+
     def get_face_image_path(self, face_id: str) -> Optional[str]:
         path = os.path.join(settings.faces_dir, f"{face_id}.jpg")
         return path if os.path.exists(path) else None
+
+
+# Shared singleton for face registration (avoids reloading model per request)
+_shared_recognizer: Optional[FaceRecognizer] = None
+
+
+def get_shared_recognizer() -> FaceRecognizer:
+    global _shared_recognizer
+    if _shared_recognizer is None:
+        _shared_recognizer = FaceRecognizer()
+    return _shared_recognizer

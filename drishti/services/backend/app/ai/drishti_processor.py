@@ -285,6 +285,7 @@ class DrishtiProcessor:
         source,
         zones: list[dict] | None = None,
         name_cache: dict[str, str] | None = None,
+        registered_face_ids: set[str] | None = None,
     ):
         self.camera_id = camera_id
         self.source = source
@@ -299,6 +300,7 @@ class DrishtiProcessor:
         self.detector = Detector()
         self.tracker = Tracker()
         self.face_recognizer = FaceRecognizer()
+        self.face_recognizer.update_registered_ids(registered_face_ids or set())
         self.pose_detector = PoseDetector()
         self.zone_checker = ZoneChecker()
         self.track_manager = TrackStateManager()
@@ -332,6 +334,9 @@ class DrishtiProcessor:
 
     def update_name_cache(self, cache: dict[str, str]):
         self.name_cache = cache
+
+    def update_registered_ids(self, registered_ids: set[str]):
+        self.face_recognizer.update_registered_ids(registered_ids)
 
     def get_frame(self) -> Optional[np.ndarray]:
         with self.frame_lock:

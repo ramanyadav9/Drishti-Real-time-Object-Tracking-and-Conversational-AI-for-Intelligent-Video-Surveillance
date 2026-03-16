@@ -46,6 +46,12 @@ async def _get_name_cache() -> dict[str, str]:
         return {f.face_id: f.name for f in faces}
 
 
+async def _get_registered_face_ids() -> set[str]:
+    async with async_session_factory() as session:
+        result = await session.execute(select(Face.face_id).where(Face.is_registered == True))
+        return {row[0] for row in result.all()}
+
+
 async def start_camera(camera_id: int) -> bool:
     """Start AI processing for a camera. Returns True if started successfully."""
     if camera_id in _processors and _processors[camera_id].running:
@@ -64,12 +70,14 @@ async def start_camera(camera_id: int) -> bool:
 
     zones = await _get_zones_for_camera(camera_id)
     name_cache = await _get_name_cache()
+    registered_ids = await _get_registered_face_ids()
 
     processor = DrishtiProcessor(
         camera_id=camera_id,
         source=source,
         zones=zones,
         name_cache=name_cache,
+        registered_face_ids=registered_ids,
     )
     processor.start()
     _processors[camera_id] = processor
@@ -122,10 +130,12 @@ async def refresh_zones(camera_id: int):
 
 
 async def refresh_name_cache():
-    """Reload face name cache for all running processors."""
+    """Reload face name cache and registered IDs for all running processors."""
     cache = await _get_name_cache()
+    registered_ids = await _get_registered_face_ids()
     for processor in _processors.values():
         processor.update_name_cache(cache)
+        processor.update_registered_ids(registered_ids)
 
 
 async def get_camera_status(camera_id: int) -> dict:

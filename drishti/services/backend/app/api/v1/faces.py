@@ -3,23 +3,90 @@ Drishti - Face Management API
 Ported from model_best.py:1023-1042.
 """
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from typing import Optional
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+import cv2
+import numpy as np
+from datetime import datetime, timezone
 
 from app.core.database import get_db
 from app.core.security import get_current_user, User
 from app.models.face import Face
+from app.ai.face_recognition import get_shared_recognizer
 from app.services import camera_manager
+
+import logging
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/faces", tags=["faces"])
 
 
 class FaceUpdate(BaseModel):
     name: str
+
+
+class FaceCreateResponse(BaseModel):
+    face_id: str
+    name: str
+    message: str
+
+
+@router.post("", response_model=FaceCreateResponse)
+async def register_face(
+    file: UploadFile = File(...),
+    name: str = Form(...),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Register a new face by uploading a photo."""
+    if not file.content_type or not file.content_type.startswith("image/"):
+        raise HTTPException(status_code=400, detail="File must be an image (JPG, PNG)")
+
+    contents = await file.read()
+    if len(contents) > 5 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="Image must be under 5MB")
+
+    # Decode image
+    nparr = np.frombuffer(contents, np.uint8)
+    image = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
+    if image is None:
+        raise HTTPException(status_code=400, detail="Could not decode image")
+
+    # Run face detection + registration via shared FaceRecognizer
+    try:
+        recognizer = get_shared_recognizer()
+        face_id, face_crop, message = recognizer.register_face_from_image(image)
+    except Exception as e:
+        logger.error(f"Face registration error: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail=f"Face processing failed: {str(e)}")
+
+    if face_id is None:
+        raise HTTPException(status_code=400, detail=message)
+
+    # Create DB record
+    now = datetime.now(timezone.utc)
+    face_record = Face(
+        face_id=face_id,
+        name=name,
+        image_path=recognizer.get_face_image_path(face_id),
+        first_seen=now,
+        last_seen=now,
+        is_registered=True,
+    )
+    db.add(face_record)
+    await db.flush()
+
+    # Refresh name cache so live cameras recognize immediately
+    try:
+        await camera_manager.refresh_name_cache()
+    except Exception:
+        pass  # Non-critical, cameras will pick up on next cycle
+
+    return FaceCreateResponse(face_id=face_id, name=name, message=message)
 
 
 @router.get("")
