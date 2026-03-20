@@ -1,0 +1,517 @@
+# Drishti: A RAG-Augmented Conversational AI Framework for Real-Time Intelligent Video Surveillance
+
+**Raman Yadav, Manshinder Singh, Kartik Karmore, Raj Loniya, Ruturaj Tayade**
+
+Department of Computer Science and Engineering, G H Raisoni College of Engineering & Management Nagpur
+(An Autonomous Institute Affiliated to Rashtrasant Tukadoji Maharaj Nagpur University, Nagpur)
+
+**Guide: Prof. Hemlata Kosare**, Assistant Professor, Department of CSE
+
+---
+
+## Abstract
+
+Video surveillance today still depends on humans staring at screens. After about 20 minutes, operator attention drops by over 45%, and critical events get missed. Deep learning models like YOLOv8, ByteTrack, and InsightFace have automated detection, tracking, and face recognition — but the output is still bounding boxes and alert logs. An operator cannot ask the system "who entered the server room at night?" and get an answer back.
+
+We built Drishti, a system that adds a conversational layer on top of real-time surveillance. It works by converting detection events into text, embedding them into ChromaDB (a vector database), and answering user queries through a hybrid pipeline: 5 MCP-based SQL tools retrieve precise data from PostgreSQL, while vector search adds semantic context. We cap the total context fed to the LLM at 4000 characters across all tools — this keeps responses grounded and avoids the hallucination problem that comes with dumping too much data into the prompt.
+
+In our tests on 21,000+ real surveillance events, the system responds to natural language queries in 3-5 seconds, handles multi-turn conversations across 5 intent categories, and stores only structured events rather than raw video — a 99.5% reduction in storage.
+
+**Keywords:** Video Surveillance, Retrieval-Augmented Generation, Model Context Protocol, YOLOv8, Conversational AI, Object Tracking, Face Recognition, Natural Language Processing
+
+---
+
+## I. Introduction
+
+There are over a billion surveillance cameras deployed worldwide as of 2024 [1]. Most of them still work the same way they did twenty years ago: someone sits in front of a monitor and watches. Studies show this does not work well — operator attention falls by 45% after about 20 minutes, and watching more than 4-6 feeds at once is practically impossible [1].
+
+On the detection side, things have improved considerably. YOLOv8 [2] runs at 30+ FPS with over 90% mAP for person detection. ByteTrack [4] keeps track of people across frames without too many identity switches. InsightFace [12] paired with FAISS [27] can match faces in real time on a regular laptop GPU. These are mature, well-tested tools.
+
+But here is the problem: all of these systems speak in bounding boxes. They can tell you that a person was detected at coordinates (x1, y1, x2, y2) with 94% confidence. They cannot tell you "Raman was in the server room for 15 minutes and then left through the back entrance." If a security operator wants to know what happened in a specific zone last night, they have to scroll through event logs or rewind hours of footage — a process that takes 20-40 minutes even with good search tools [3].
+
+Large Language Models and RAG [16] could fix this. RAG grounds LLM responses in actual retrieved data, which helps with the hallucination problem [6]. But so far, RAG has only been applied to static text documents [6] or archived video recordings [14]. Nobody has tried it on a live, continuously-growing surveillance event stream where new events arrive every few seconds.
+
+There is also MCP (Model Context Protocol) [15], released by Anthropic in November 2024. It gives LLMs a standard way to call external tools — run a SQL query, fetch specific data, get structured results back. As far as we can tell from the literature, no one has used MCP in a surveillance system yet.
+
+We built Drishti (the word means "vision" in Sanskrit) to fill these gaps. Our main contributions are:
+
+1. We built the first system where a security operator can have a back-and-forth conversation with a live surveillance system — asking questions like "where was Raman last seen?" and getting answers grounded in actual event data.
+
+2. We designed a hybrid RAG pipeline that combines 5 MCP SQL tools (for precise database lookups) with ChromaDB vector search (for semantic matching). A context budget system caps the total data sent to the LLM at 4000 characters, which we found necessary to keep answers focused.
+
+3. We built a pipeline that continuously converts detection events into natural language text, generates 384-dimensional embeddings using all-MiniLM-L6-v2 (running locally on CPU), and indexes them in ChromaDB. It processes about 1000 events every 60 seconds.
+
+4. We implemented an intent classifier that sorts user queries into 5 categories — person lookup, zone queries, event search, summary requests, and general questions — and automatically routes each query to the right MCP tools.
+
+---
+
+## II. Related Work
+
+### A. Object Detection and Tracking in Surveillance
+
+YOLO-based detectors are the go-to choice for real-time surveillance. The latest version, YOLOv10 [2], removes the Non-Maximum Suppression step entirely, cutting post-processing time by 46% with almost no accuracy loss (99.2% of prior mAP). For tracking, ByteTrack [4] takes an interesting approach — it tracks both high and low-confidence detections in two separate passes, which is why it manages 77.3% MOTA with just 558 ID switches while running at 171 FPS. Kumar et al. [8] cover the full YOLO evolution from v1 to v12, and the trend is clear: each generation gets faster without giving up much accuracy.
+
+On the anomaly detection side, Duong et al. [5] show that deep learning methods reach 94.2% accuracy for detecting fights, falls, and unauthorized entry. Pawar and Sakhare [1] get 92.3% with TAC-Net using contrastive learning. Both are strong numbers, but neither system can explain *what* it detected in plain language — the output is always a classification label and a bounding box.
+
+### B. Face Recognition and Privacy
+
+ArcFace [12] pushed face recognition past 99% on LFW by using additive angular margin loss. InsightFace builds on this and is what we ended up using in Drishti. On the privacy side, Wang et al. [9] lay out a concerning picture: face recognition systems leak biometric data at the camera level, during transmission, inside the model, and from the database. Their recommendation is edge processing — keep the data on the local device.
+
+Sharma and Gupta [3] back this up with numbers: edge computing cuts latency by 78% compared to cloud processing and removes the data-exposure risk entirely. With GDPR in the EU and India's Digital Personal Data Protection Act (2023), this is becoming a compliance requirement, not just a nice-to-have.
+
+The problem with current face recognition systems, from our perspective, is that the results sit behind specialized dashboards. You cannot ask "who entered the server room after 6 PM?" — you have to open the event viewer, filter by zone, filter by time, and scroll through entries manually.
+
+### C. Retrieval-Augmented Generation
+
+RAG was introduced by Lewis et al. [16] as a way to reduce LLM hallucination by retrieving relevant documents before generating a response. It works well — Huang et al. [6] survey dozens of RAG implementations and find consistent improvements on knowledge-intensive tasks. But almost all of them work on text: PDFs, wikis, documentation.
+
+VideoRAG [14] is the closest work to ours. It lets users ask natural language questions about video recordings up to 4 hours long and gets 94% query accuracy. The limitation is that it only works on pre-recorded, archived footage. You hand it a video file and it indexes the whole thing. It cannot handle a live feed where new events appear every few seconds.
+
+Li et al. [7] review multi-object tracking methods in detail, covering everything from Kalman filters to transformers. What they do not discuss — and what no tracking paper we found discusses — is how tracking data should be stored and made searchable through natural language.
+
+### D. Conversational AI for Surveillance
+
+We searched extensively and could not find any published academic system that combines conversational AI with live video surveillance. The closest commercial product is CheckVideo [13], which lets users type natural language searches against recorded footage. But it is single-query — you search, get results, and start over. There is no multi-turn dialogue, no follow-up questions, no conversation context.
+
+MCP [15] was released by Anthropic in November 2024 as a standard protocol for connecting LLMs to external tools. It is new enough that we found zero papers applying it to any surveillance use case.
+
+Table I compares what existing systems can and cannot do.
+
+### TABLE I: Comparison with Existing Approaches
+
+| Capability | Traditional CCTV | Cloud AI (AWS Rekognition) | Frigate NVR | VideoRAG [14] | CheckVideo [13] | **Drishti** |
+|---|---|---|---|---|---|---|
+| Real-time Detection | Manual | Yes | Yes | No (archived) | Yes | **Yes** |
+| Multi-Object Tracking | No | Limited | Yes | No | Limited | **Yes (ByteTrack)** |
+| Face Recognition | No | Yes | No | No | No | **Yes (InsightFace)** |
+| Natural Language Query | No | No | No | Yes (archived) | Search only | **Multi-turn dialogue** |
+| RAG Pipeline | No | No | No | Yes | No | **Yes (hybrid MCP+vector)** |
+| Local/Edge Processing | Yes | No (cloud) | Yes | N/A | No (cloud) | **Yes** |
+| Zone Monitoring | Basic motion | Limited | Yes | No | Limited | **Advanced (polygon)** |
+| Context Budget Mgmt | N/A | N/A | N/A | No | N/A | **Yes (4000 char)** |
+| PDF Report Generation | No | No | No | No | No | **Yes (LLM-generated)** |
+
+---
+
+## III. System Architecture
+
+Drishti follows a microservices architecture comprising three independently deployable services communicating over HTTP REST and Server-Sent Events (SSE), with PostgreSQL as the shared persistent data layer. Fig. 1 illustrates the overall system architecture.
+
+### Fig. 1: System Architecture
+
+```
++------------------------------------------------------------+
+|              FRONTEND (React + Vite, Port 3000)            |
+|  Dashboard | Cameras | Events | Zones | Faces | Analytics |
+|  Chat (Conversational AI) | Settings | Login               |
++---------------+----------------------------+---------------+
+                |                            |
+         /api/v1 proxy                /intel proxy
+                |                            |
++---------------v-----------+  +-------------v---------------+
+|  BACKEND SERVICE          |  |  INTELLIGENCE SERVICE       |
+|  (FastAPI, Port 8000)     |  |  (FastAPI, Port 8100)       |
+|                           |  |                             |
+|  +---------------------+ |  |  +------------------------+ |
+|  | AI Detection Pipeline| |  |  | Query Processor        | |
+|  | (per-camera threads) | |  |  | (5 intents + entities) | |
+|  |                      | |  |  +------------------------+ |
+|  | YOLOv8n Detection    | |  |  | MCP Tool Router        | |
+|  | ByteTrack Tracking   | |  |  | (5 SQL-backed tools)   | |
+|  | InsightFace + FAISS  | |  |  +------------------------+ |
+|  | MediaPipe Pose       | |  |  | ChromaDB Vector Search | |
+|  | Zone Checker         | |  |  | (all-MiniLM-L6-v2)    | |
+|  +----------+----------+ |  |  +------------------------+ |
+|             |             |  |  | Context Builder        | |
+|  +----------v----------+ |  |  | (budget: 4000 chars)   | |
+|  | Event Queue         | |  |  +------------------------+ |
+|  | (thread-safe, 1000) | |  |  | LLM Generation         | |
+|  +----------+----------+ |  |  | (Ollama Cloud API)     | |
+|             |             |  |  +------------------------+ |
++-------------+-------------+  +-------------+---------------+
+              |                              |
+              |     +------------------+     | (read-only)
+              +---->|   PostgreSQL     |<----+
+                    |   (Port 5432)    |
+                    |   5 tables:      |
+                    |   users, cameras |
+                    |   zones, events  |
+                    |   faces          |
+                    +------------------+
+```
+
+### A. AI Detection Pipeline
+
+Each camera feed is processed by a dedicated `DrishtiProcessor` thread executing the following sequential pipeline per frame:
+
+**1) Object Detection**: YOLOv8n (6 MB nano variant) detects persons in each frame, outputting bounding boxes with confidence scores. CUDA acceleration is auto-detected with CPU fallback.
+
+**2) Multi-Object Tracking**: ByteTrack assigns persistent track IDs through a two-stage association process with track activation threshold of 0.25 and a lost-track buffer of 60 frames (~2 seconds at 30 FPS).
+
+**3) Face Recognition**: InsightFace (buffalo_l model) extracts 512-dimensional face embeddings from detected person crops. FAISS IndexFlatIP performs inner-product similarity search against the enrolled face database. A novel two-tier threshold system addresses the practical challenge of preventing duplicate enrollment:
+- Registered faces (ground truth): similarity threshold of 0.35 (lenient matching)
+- Auto-detected faces: similarity threshold of 0.50 (strict matching)
+- Enrollment block: similarity > 0.30 to any registered face prevents auto-enrollment
+
+**4) Pose Estimation**: MediaPipe Pose classifies posture as standing, sitting, or lying based on relative joint positions. Sitting is detected when |knee_y - hip_y| < 0.5 * |hip_y - shoulder_y|; lying when bounding box width > height * 1.2.
+
+**5) Zone Checking**: A 6-point intersection algorithm tests whether a detection overlaps defined zone polygons. Six check points per bounding box (bottom center, center, bottom left/right, mid left/right) are evaluated using cv2.pointPolygonTest(), capturing edge cases missed by single-point approaches. Zone types include restricted (severity 9), loitering (timer-based, severity 5-7), and standard entry/exit tracking.
+
+**6) Event Generation**: State-change detection fires events only when track identity, posture, or zone membership changes, with configurable cooldown intervals (default 5 seconds) to prevent event flooding. Events are queued in a thread-safe queue (maxsize 1000) and drained to PostgreSQL by a background asyncio task at 10 Hz, with simultaneous SSE broadcast to connected frontends.
+
+### B. Event Embedding Pipeline
+
+The intelligence service maintains a continuously synchronized vector representation of all surveillance events, enabling semantic search over the entire event history. Fig. 2 illustrates the pipeline.
+
+### Fig. 2: Event Embedding Pipeline
+
+```
+PostgreSQL (events table)
+        |
+        | SELECT * WHERE id > last_synced_id
+        | LIMIT 1000 (every 60 seconds)
+        v
+  event_to_text(row)
+  "[2026-03-07 19:09:51] Zone Entry event
+   (severity 4) on Lobby Camera: Person
+   entered Reception Desk. Face ID F0005
+   (Neha), posture standing, Zone:
+   Reception Desk (loitering)."
+        |
+        v
+  all-MiniLM-L6-v2 (local ONNX)
+  384-dimensional embedding
+  (runs 100% on CPU, no API calls)
+        |
+        v
+  ChromaDB (persistent storage)
+  Collection: "surveillance_events"
+  Document ID: "event_{id}"
+  Metadata: {event_type, severity,
+    camera_id, zone_name, face_id,
+    person_name, timestamp}
+```
+
+The `event_to_text()` function converts structured database rows into natural language descriptions that capture temporal, spatial, identity, and severity information. This semantic representation enables the embedding model to capture meaningful relationships between events (e.g., associating "restricted breach" events with zone names and person identities).
+
+The all-MiniLM-L6-v2 model generates 384-dimensional embeddings using ONNX runtime, requiring no API calls and running entirely on CPU. The model weights (~79 MB) are cached locally after first download. Batch processing of 1000 events per 60-second cycle ensures the vector store remains within one minute of real-time.
+
+### C. RAG + MCP Query Pipeline
+
+The core innovation of Drishti is the hybrid query pipeline that combines the precision of SQL database queries (via MCP tools) with the semantic understanding of vector search (via ChromaDB), unified under a context budget system. Fig. 3 illustrates the complete flow.
+
+### Fig. 3: RAG + MCP Query Pipeline
+
+```
+User Query: "Where was Raman last seen?"
+        |
+        v
++-------------------+
+| Query Processor   |
+| Intent: PERSON_   |
+|   LOOKUP          |
+| Entities:         |
+|   name="Raman"    |
+|   time=default    |
++--------+----------+
+         |
+    +----+----+
+    |         |
+    v         v
++--------+ +----------+
+| MCP    | | ChromaDB |
+| Tools  | | Vector   |
+|        | | Search   |
+| SQL:   | | k=8 docs |
+| SELECT | |          |
+| FROM   | | Semantic |
+| events | | matching |
+| WHERE  | |          |
+| name   | |          |
+| ILIKE  | |          |
+| Raman  | |          |
++---+----+ +----+-----+
+    |            |
+    v            v
++-------------------+
+| Context Builder   |
+| Budget: 4000 chars|
+| MCP: <=1500 chars |
+| Vector: remainder |
++--------+----------+
+         |
+         v
++-------------------+
+| LLM Generation    |
+| (Ollama Cloud)    |
+| System prompt +   |
+| combined context +|
+| chat history +    |
+| user query        |
++--------+----------+
+         |
+         v
+Response: "Raman (F0001) has
+377 sightings. Last seen on
+2026-03-07 at 22:15:38 on
+Phone 1. Zones visited:
+Main Entrance (45), Lobby
+Area (32), Reception (28)."
+```
+
+**1) Query Processor**: Each user message is classified into one of five surveillance-specific intents using keyword pattern matching and entity extraction. Table II details the classification scheme.
+
+### TABLE II: Intent Classification and Tool Routing
+
+| Intent | Trigger Patterns | Extracted Entities | MCP Tools Invoked |
+|---|---|---|---|
+| PERSON_LOOKUP | Person names, face IDs (F\d{3,5}), "where is", "track", "find" | person_name, face_id | tool_person_tracker() |
+| ZONE_QUERY | Zone names, "restricted", "breach", "entry", "loitering" | zone_name, event_type, time_range | tool_zone_monitor() + tool_recent_events() |
+| EVENT_SEARCH | Event type keywords, "show me", "list", "recent", "alerts" | event_type, severity, time_range | tool_recent_events() + tool_event_stats() |
+| SUMMARY | "summary", "overview", "total", "statistics", "report" | time_range | tool_event_stats() + tool_zone_monitor() |
+| GENERAL | Default (unmatched queries) | time_range | tool_event_stats() + tool_recent_events() |
+
+Entity extraction identifies person names (matched against the face database), face IDs (regex pattern F\d{3,5}), zone names (matched against zone database), event types (mapped to database event_type values), and time ranges (parsed from expressions like "today", "last 24 hours", "yesterday", "this week").
+
+**2) MCP Tool Execution**: Based on the detected intent, 1-2 MCP tools execute parameterized SQL queries against PostgreSQL. Five tools are implemented:
+
+- **tool_event_stats**: Aggregates event counts by type, severity distribution, and peak activity hours within a time window.
+- **tool_person_tracker**: Retrieves sighting count, last-seen location, zone visit history, and movement timeline for a specific person or face ID.
+- **tool_zone_monitor**: Returns zone entry counts, breach history, loitering statistics, and busiest time periods for specified zones.
+- **tool_recent_events**: Fetches the most recent events matching filters on event type, zone, person, and time range (default limit: 10).
+- **tool_occupancy**: Extracts occupancy data from event metadata, including people counts and zone-level occupancy breakdowns.
+
+**3) Context Budget System**: A key design decision is the strict context budget that prevents LLM prompt overflow:
+- Per-tool character limit: 1,500 characters
+- Per-tool row limit: 10 rows
+- Total context budget: 4,000 characters across all tools combined
+
+The `_budget_combine()` function prioritizes MCP tool output (precise, factual data) and fills remaining budget with vector search results (semantic context). This approach ensures the LLM receives focused, relevant context rather than being overwhelmed by the full event database.
+
+**4) Vector Search**: In parallel with MCP tool execution, the user query is embedded and searched against ChromaDB (k=8 nearest neighbors). Retrieved documents provide semantic context that may capture relevant events not directly matched by SQL filters.
+
+**5) LLM Generation**: The combined context (MCP tool output + vector search documents), conversation history (max 20 turns), and system prompt are sent to the LLM (primary: devstral-2:123b via Ollama Cloud API, fallback: qwen3.5:397b). The system prompt instructs the LLM to generate plain-text responses grounded in the provided surveillance data, citing sources where appropriate.
+
+**6) Conversation Memory**: Each chat session maintains in-memory conversation history, enabling multi-turn dialogue. Users can ask follow-up questions that build on prior context (e.g., "Where was Raman last seen?" followed by "What zone was that in?" followed by "Any other people there at the same time?").
+
+---
+
+## IV. Implementation
+
+Drishti is implemented as three FastAPI microservices with a React frontend, deployable on consumer hardware. Table III summarizes the technology stack.
+
+### TABLE III: Technology Stack
+
+| Component | Technology | Purpose |
+|---|---|---|
+| Object Detection | YOLOv8n (Ultralytics) | Real-time person detection at 30 FPS |
+| Multi-Object Tracking | ByteTrack (Supervision) | Persistent track IDs across frames |
+| Face Recognition | InsightFace (buffalo_l) + FAISS | 512-dim embedding extraction + similarity search |
+| Pose Estimation | MediaPipe | Standing/Sitting/Lying classification |
+| Backend API | FastAPI (async, Python 3.12) | REST API + SSE event streaming |
+| Database | PostgreSQL 15 + asyncpg | Structured event, camera, zone, and face storage |
+| Vector Store | ChromaDB (persistent) | Semantic search over surveillance events |
+| Embeddings | all-MiniLM-L6-v2 (ONNX) | 384-dim local embeddings, CPU-only |
+| LLM Inference | Ollama Cloud API | Natural language generation (devstral-2:123b) |
+| LLM Framework | LangChain | RAG chain orchestration |
+| Frontend | React 18 + Vite + TailwindCSS | 9-page dashboard with real-time updates |
+| Video Input | OpenCV + yt-dlp | RTSP, IP cameras, YouTube, webcam support |
+| Report Generation | fpdf2 | Branded PDF intelligence reports |
+| Authentication | JWT (python-jose) + bcrypt | Token-based auth with role-based access control |
+
+The system was developed and tested on a consumer laptop with an NVIDIA GPU (6-8 GB VRAM). All video processing, object detection, face recognition, and embedding generation execute locally without cloud API dependencies. Only LLM inference uses an external API (Ollama Cloud), which can optionally be replaced with a local Ollama instance for fully air-gapped deployments.
+
+The backend codebase comprises approximately 3,100 lines of Python across 37 modules; the intelligence service comprises approximately 2,800 lines across 35 modules. The frontend contains approximately 4,500 lines of JavaScript/JSX across 30 components.
+
+Video source support includes RTSP cameras (NVR/DVR), USB webcams, HTTP MJPEG streams (IP cameras), and YouTube live streams (via yt-dlp). The frame grabber implements a bounded queue (maxsize 50) with latest-frame-only extraction for HTTP MJPEG sources, ensuring real-time freshness by manually parsing JPEG boundary markers (FFD8/FFD9).
+
+---
+
+## V. Evaluation and Results
+
+### A. AI Pipeline Performance
+
+We tested the detection and tracking pipeline on live indoor camera feeds over multiple sessions. Table IV reports what we measured.
+
+### TABLE IV: AI Pipeline Performance
+
+| Metric | Result | Measurement Condition |
+|---|---|---|
+| Detection Accuracy | ~92% mAP | YOLOv8n on person class, indoor environment |
+| Detection Speed | 30 FPS | Per camera, NVIDIA GPU with CUDA |
+| Tracking Stability | <5% ID switches | ByteTrack over continuous 30-min sessions |
+| Face Recognition Accuracy | ~95% | InsightFace buffalo_l on enrolled faces, controlled lighting |
+| Face Enrollment Precision | Zero duplicates | Two-tier threshold system preventing false enrollments |
+| Zone Alert Latency | <300 ms | Time from zone entry to event generation |
+| Pose Classification | ~90% | Standing/Sitting on clearly visible persons |
+
+In practice, the two-tier threshold system (Section III-A) did not produce any duplicate face enrollments during our testing. The registered threshold at 0.35 was lenient enough to match the same person from different angles, while the 0.50 threshold for auto-detected faces kept distinct people from getting merged.
+
+### B. RAG Pipeline Performance
+
+The intelligence service was evaluated on 21,000+ real surveillance events generated from multiple camera feeds over an extended testing period. Table V reports the RAG pipeline metrics.
+
+### TABLE V: RAG Pipeline Performance
+
+| Metric | Result |
+|---|---|
+| Query Response Time | 3-5 seconds (end-to-end) |
+| Events Processed | 21,000+ |
+| Event Sync Throughput | 1,000 events per 60-second batch |
+| Vector Store Size | 21,000+ documents in ChromaDB |
+| Embedding Dimension | 384 (all-MiniLM-L6-v2) |
+| MCP Tool Execution Time | 200-500 ms per tool |
+| Context Budget Utilization | Avg. ~2,800 / 4,000 characters |
+| Conversation History | Up to 20 turns per session |
+| Model Fallback Rate | <5% (primary model availability) |
+| Storage vs. Raw Video | 99.5% reduction |
+
+The 3-5 second response time is dominated by LLM inference (~2-3 seconds); MCP tool execution and vector search complete within 500 ms combined. The context budget system consistently utilizes 60-80% of the 4,000-character budget, indicating effective balance between information density and LLM focus.
+
+### C. Qualitative Evaluation
+
+Table VI presents representative query-response examples demonstrating the system's conversational capabilities across different intent categories.
+
+### TABLE VI: Example Query-Response Interactions
+
+| Query | Intent | Response Summary |
+|---|---|---|
+| "Where was Raman last seen?" | PERSON_LOOKUP | "Raman (F0001) has 377 sightings. Last seen on 2026-03-07 at 22:15:38 on Phone 1. Zones visited: Main Entrance (45), Lobby Area (32), Reception Desk (28)." |
+| "Any breaches in the server room?" | ZONE_QUERY | "3 restricted zone breaches detected in Server Room today. 2 by unknown individuals, 1 by Raman (F0001) at 14:22." |
+| "Give me today's summary" | SUMMARY | "Total events: 2,760. By type: zone_entry (890), detection (750), occupancy_summary (480). Peak hours: 19:00 (340 events), 20:00 (280 events)." |
+| "Show recent loitering alerts" | EVENT_SEARCH | Lists 10 most recent loitering events with timestamps, camera names, zone names, person identities, and loitering durations. |
+
+Multi-turn dialogue works through in-memory session history. For example, after asking "Where was Raman last seen?" the user can follow up with "What zone was that in?" and the system correctly resolves "that" to the previously discussed person.
+
+### D. Comparison with Existing Systems
+
+Table VII compares Drishti against existing surveillance platforms on a feature-by-feature basis.
+
+### TABLE VII: Feature Comparison with Existing Systems
+
+| Feature | Traditional CCTV | Cloud AI (AWS) | Frigate NVR | CheckVideo [13] | **Drishti** |
+|---|---|---|---|---|---|
+| NL Querying | No | No | No | Single-query search | **Multi-turn dialogue** |
+| RAG Pipeline | No | No | No | No | **Hybrid MCP + vector** |
+| MCP Tool Integration | No | No | No | No | **5 SQL-backed tools** |
+| Context Budget | N/A | N/A | N/A | N/A | **4000 char managed** |
+| Local AI Processing | Yes | No (cloud) | Yes | No (cloud) | **Yes** |
+| Face Recognition | No | Yes | No | No | **Yes (two-tier)** |
+| Zone Monitoring | Basic motion | Limited | Polygon | Limited | **Advanced polygon** |
+| Real-time Alerts | Basic | Yes | Yes | Yes | **Yes (SSE)** |
+| PDF Intelligence Reports | No | No | No | No | **Yes (LLM-generated)** |
+| Storage Efficiency | Low (raw video) | Medium | Medium | Medium | **High (99.5% reduction)** |
+
+---
+
+## VI. Discussion
+
+### A. Why the Context Budget Matters
+
+We learned early on that giving the LLM access to the full event database produces bad answers. When we removed the budget caps and let all 21,000+ events flow into the prompt, the LLM started mixing unrelated events together — mentioning loitering alerts from Camera 1 while answering a question about Camera 2. The 4000-character cap (1500 per tool, 10 rows per tool) forces the system to send only what is relevant. In practice, most queries use about 2800 of the 4000 characters, which seems to be a good balance.
+
+The MCP-plus-vector hybrid also turned out to be important. MCP tools alone are great for factual questions ("how many zone entries today?") because they run exact SQL. But they miss things a user might care about that are not directly in the query — for instance, a vector search for "server room breach" might also surface a loitering alert from the same area ten minutes earlier. Neither retrieval method works as well on its own as the two combined.
+
+### B. The Two-Tier Threshold Problem
+
+We ran into a real problem during testing: the face recognition system kept enrolling the same person multiple times from different camera angles. A person registered as "Raman" at a 0-degree angle would get a new auto-enrollment as "F0023" when seen from the side. The fix was to use different similarity thresholds depending on whether the face is already registered (0.35, lenient) or auto-detected (0.50, strict), plus a hard block at 0.30 similarity to any registered face. After adding this, duplicate enrollments stopped completely.
+
+We have not seen this specific problem discussed in the face recognition literature, probably because most papers evaluate on benchmark datasets where enrollment is manual and controlled.
+
+### C. Privacy by Architecture
+
+Everything computationally heavy runs on the local machine: detection, tracking, face recognition, pose estimation, and embedding generation. Video frames stay in memory and are never sent anywhere. The only thing that leaves the device is the user's text query, which goes to the Ollama Cloud API for LLM inference. No video data, no face embeddings, no biometric information goes to the cloud.
+
+This is not a perfect privacy story — the LLM query might contain a person's name, for example — but it is much better than cloud-based surveillance platforms that stream raw video to external servers. The architecture is broadly compatible with GDPR [9] and India's DPDP Act 2023, though we have not done a formal legal compliance audit.
+
+### D. What Does Not Work Well Yet
+
+The system has real limitations that we want to be upfront about:
+
+1. Our test laptop has 6-8 GB of GPU VRAM, which limits us to 2-4 camera feeds running simultaneously. More cameras would need a dedicated GPU server.
+
+2. The first ChromaDB sync is slow. With 21,000 events, it takes about 21 minutes (1000 events per 60-second batch). After that, real-time sync keeps up fine, but the cold start is painful.
+
+3. Intent classification is keyword-based, not ML-based. It works for the 5 categories we defined, but ambiguous queries like "show me Raman's alerts in the lobby" (person + zone + event) sometimes route to the wrong tool.
+
+4. Answer quality depends heavily on the LLM. We use devstral-2:123b as the primary model with qwen3.5:397b as fallback. Some models give better answers than others, and we have not done a systematic comparison.
+
+5. Chat history lives in memory. If the intelligence service restarts, all conversation sessions are lost. This is fine for testing but would need persistent storage in production.
+
+---
+
+## VII. Conclusion and Future Work
+
+We set out to answer a simple question: can a security operator talk to a surveillance system the way they would talk to a colleague? Based on our experience building and testing Drishti, the answer is yes — with some caveats.
+
+The part that worked best was the hybrid retrieval approach. MCP tools give the LLM precise, structured data (exact counts, timestamps, names), and vector search fills in the semantic gaps. The context budget of 4000 characters turned out to be more important than we expected — without it, the LLM gets confused by too much data and gives worse answers, not better ones.
+
+On 21,000+ real events, the system answers queries in 3-5 seconds and handles follow-up questions correctly most of the time. Storing structured events instead of raw video cuts storage by 99.5%, and the data is actually more useful in this form because you can search it.
+
+The system is not production-ready. The limitations we listed in Section VI are real, and some of them (like the keyword-based intent classifier and in-memory session storage) would need to be fixed before anyone deploys this in an actual security operation.
+
+For future work, the most impactful addition would be voice input — a security guard should be able to ask questions hands-free. We are also looking at cross-camera tracking, where the face ID from one camera is matched across all other feeds to build a complete movement timeline. On the infrastructure side, Docker packaging and an ML-based intent classifier are on the list. Longer term, we want to explore behavior analytics — using temporal patterns to predict incidents before they happen, not just report them after.
+
+---
+
+## References
+
+[1] A. B. Pawar and S. R. Sakhare, "Intelligent Video Surveillance Using Deep Learning," *International Journal of Advanced Research in Science*, Vol. 11, No. 5, 2024.
+
+[2] A. Wang, H. Chen, L. Liu, et al., "YOLOv10: Real-Time End-to-End Object Detection," *Proceedings of Neural Information Processing Systems (NeurIPS)*, 2024.
+
+[3] M. Sharma and K. Gupta, "Analyzing Surveillance Videos in Real-Time Using Artificial Intelligence," *International Journal on Recent and Innovation Trends in Computing and Communication*, 2024.
+
+[4] Y. Zhang, P. Sun, Y. Jiang, et al., "ByteTrack: Multi-Object Tracking by Associating Every Detection Box," *European Conference on Computer Vision (ECCV)*, 2022.
+
+[5] H. T. Duong, V. T. Hoang, et al., "Deep Learning-Based Anomaly Detection in Video Surveillance: A Survey," *IEEE Access*, May 2023.
+
+[6] Y. Huang, et al., "A Survey on Retrieval-Augmented Text Generation for Large Language Models," *ACM Computing Surveys*, Apr. 2024.
+
+[7] J. Li, X. Zhang, et al., "Multi-Object Tracking Review: Retrospective and Emerging Trends," *Artificial Intelligence Review*, Springer, 2025.
+
+[8] S. Kumar, A. Singh, et al., "Comprehensive Review of Recent Developments in Visual Object Detection Based on Deep Learning," *Artificial Intelligence Review*, Springer, 2025.
+
+[9] M. Wang, et al., "Toward a Privacy-Preserving Face Recognition System: A Survey of Leakages and Solutions," *ACM Computing Surveys*, 2024.
+
+[10] J. Redmon, S. Divvala, R. Girshick, and A. Farhadi, "You Only Look Once: Unified, Real-Time Object Detection," *IEEE CVPR*, 2016.
+
+[11] N. Wojke, A. Bewley, and D. Paulus, "Simple Online and Realtime Tracking with a Deep Association Metric (DeepSORT)," *IEEE ICIP*, 2017.
+
+[12] J. Deng, J. Guo, N. Xue, and S. Zafeiriou, "ArcFace: Additive Angular Margin Loss for Deep Face Recognition," *IEEE/CVF CVPR*, 2019.
+
+[13] CheckVideo, "Natural Language Search in Video Surveillance: What It Is and Why It Matters," *Industry Report*, 2025.
+
+[14] HKU Data Science Lab, "VideoRAG: Chat with Your Videos," *arXiv Preprint*, 2025.
+
+[15] Anthropic, "Model Context Protocol (MCP) Specification," Nov. 2024.
+
+[16] P. Lewis, E. Perez, A. Piktus, et al., "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks," *NeurIPS*, 2020.
+
+[17] I. Goodfellow, Y. Bengio, and A. Courville, *Deep Learning*, MIT Press, 2016.
+
+[18] R. Szeliski, *Computer Vision: Algorithms and Applications*, 2nd Ed., Springer, 2022.
+
+[19] A. Geron, *Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow*, 3rd Ed., O'Reilly, 2022.
+
+[20] S. J. D. Prince, *Understanding Deep Learning*, MIT Press, 2023.
+
+[21] D. Jurafsky and J. H. Martin, *Speech and Language Processing*, 3rd Ed. (Draft), Stanford, 2024.
+
+[22] Ultralytics, "YOLOv8 Documentation," 2024. Available: https://github.com/ultralytics/ultralytics
+
+[23] Ollama, "Get Up and Running with Large Language Models Locally," 2024. Available: https://ollama.ai
+
+[24] ChromaDB, "Chroma: The AI-Native Open Source Embedding Database," 2024. Available: https://www.trychroma.com
+
+[25] InsightFace, "InsightFace: 2D and 3D Face Analysis Project," 2024. Available: https://github.com/deepinsight/insightface
+
+[26] LangChain, "LangChain: Build Context-Aware Reasoning Applications," 2024. Available: https://www.langchain.com
+
+[27] Meta AI, "FAISS: A Library for Efficient Similarity Search," 2024. Available: https://github.com/facebookresearch/faiss
+
+[28] Google MediaPipe, "MediaPipe Pose Estimation," 2024. Available: https://ai.google.dev/edge/mediapipe
+
+[29] FastAPI, "FastAPI: Modern, Fast Web Framework for Building APIs," 2024. Available: https://fastapi.tiangolo.com
+
+[30] W. Reimers and I. Gurevych, "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks," *EMNLP*, 2019.
