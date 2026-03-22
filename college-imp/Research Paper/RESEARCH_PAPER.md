@@ -159,6 +159,36 @@ Each camera feed is processed by a dedicated `DrishtiProcessor` thread executing
 
 **6) Event Generation**: State-change detection fires events only when track identity, posture, or zone membership changes, with configurable cooldown intervals (default 5 seconds) to prevent event flooding. Events are queued in a thread-safe queue (maxsize 1000) and drained to PostgreSQL by a background asyncio task at 10 Hz, with simultaneous SSE broadcast to connected frontends.
 
+Fig. 4 shows the detection pipeline running on a live camera feed with all overlays visible.
+
+### Fig. 4: Live Camera Feed with Detection Overlays
+
+<!-- [SCREENSHOT: LIVE CAMERA FEED] -->
+<!-- Take a screenshot of the Cameras page showing: -->
+<!--   - Live MJPEG stream with YOLOv8 bounding boxes around detected persons -->
+<!--   - ByteTrack IDs displayed on each box (e.g., #12, #15) -->
+<!--   - Face recognition labels (e.g., "Raman (F0001)") -->
+<!--   - Zone polygon boundaries visible on the feed -->
+<!--   - Detection confidence percentages -->
+<!-- Crop to just the camera view, not the full browser window -->
+<!-- Export as 300 dpi PNG -->
+
+*Fig. 4. Live camera feed showing YOLOv8 detection boxes, ByteTrack IDs, face recognition labels, and zone polygon boundaries.*
+
+Fig. 5 shows the interactive zone editor where operators define restricted and loitering zones by drawing polygons directly on the camera feed.
+
+### Fig. 5: Interactive Zone Editor
+
+<!-- [SCREENSHOT: ZONE EDITOR] -->
+<!-- Take a screenshot of the Zones page showing: -->
+<!--   - Camera feed with a polygon being drawn or already drawn -->
+<!--   - Zone type label visible (restricted / loitering) -->
+<!--   - Zone name visible -->
+<!--   - Multiple zones on the same camera if possible -->
+<!-- Crop to the zone editor area -->
+
+*Fig. 5. Interactive zone editor with polygon drawing on live camera feed for defining restricted and loitering zones.*
+
 ### B. Event Embedding Pipeline
 
 The intelligence service maintains a continuously synchronized vector representation of all surveillance events, enabling semantic search over the entire event history. Fig. 2 illustrates the pipeline.
@@ -325,6 +355,20 @@ The backend codebase comprises approximately 3,100 lines of Python across 37 mod
 
 Video source support includes RTSP cameras (NVR/DVR), USB webcams, HTTP MJPEG streams (IP cameras), and YouTube live streams (via yt-dlp). The frame grabber implements a bounded queue (maxsize 50) with latest-frame-only extraction for HTTP MJPEG sources, ensuring real-time freshness by manually parsing JPEG boundary markers (FFD8/FFD9).
 
+Fig. 6 shows the main dashboard of the Drishti frontend, which provides a real-time overview of all cameras, recent events, and key performance indicators.
+
+### Fig. 6: Drishti Dashboard
+
+<!-- [SCREENSHOT: DASHBOARD] -->
+<!-- Take a screenshot of the Dashboard page showing: -->
+<!--   - KPI cards at the top (total events, active cameras, people detected, alerts) -->
+<!--   - Recent events feed / event list -->
+<!--   - Camera preview grid (small thumbnails of active cameras) -->
+<!--   - Dark theme visible (drishti-* color palette) -->
+<!-- Full page screenshot -->
+
+*Fig. 6. Drishti dashboard showing real-time KPI cards, recent event feed, and camera preview grid.*
+
 ---
 
 ## V. Evaluation and Results
@@ -381,7 +425,22 @@ Table VI presents representative query-response examples demonstrating the syste
 | "Give me today's summary" | SUMMARY | "Total events: 2,760. By type: zone_entry (890), detection (750), occupancy_summary (480). Peak hours: 19:00 (340 events), 20:00 (280 events)." |
 | "Show recent loitering alerts" | EVENT_SEARCH | Lists 10 most recent loitering events with timestamps, camera names, zone names, person identities, and loitering durations. |
 
-Multi-turn dialogue works through in-memory session history. For example, after asking "Where was Raman last seen?" the user can follow up with "What zone was that in?" and the system correctly resolves "that" to the previously discussed person.
+Multi-turn dialogue works through in-memory session history. For example, after asking "Where was Raman last seen?" the user can follow up with "What zone was that in?" and the system correctly resolves "that" to the previously discussed person. Fig. 7 shows a real multi-turn conversation from the Drishti chat interface.
+
+### Fig. 7: Multi-Turn Chat Interface
+
+<!-- [SCREENSHOT: CHAT INTERFACE — MOST IMPORTANT SCREENSHOT] -->
+<!-- Take a screenshot of the Chat page showing: -->
+<!--   - At least 3-4 messages in a conversation -->
+<!--   - A person tracking query ("Where was Raman last seen?") -->
+<!--   - The system's response with zone names, timestamps, sighting counts -->
+<!--   - A follow-up question ("What zone was that in?" or "Any breaches?") -->
+<!--   - The system's follow-up response showing context retention -->
+<!--   - Chat input box at the bottom -->
+<!--   - Session list sidebar if visible -->
+<!-- This is the KEY screenshot — it proves the conversational AI works -->
+
+*Fig. 7. Multi-turn conversational query in the Drishti chat interface showing person tracking across zones with source-cited responses.*
 
 ### D. Comparison with Existing Systems
 
@@ -402,7 +461,44 @@ Table VII compares Drishti against existing surveillance platforms on a feature-
 | PDF Intelligence Reports | No | No | No | No | **Yes (LLM-generated)** |
 | Storage Efficiency | Low (raw video) | Medium | Medium | Medium | **High (99.5% reduction)** |
 
+The system also generates PDF intelligence reports from chat sessions. Fig. 8 shows an example report with an LLM-generated executive summary.
+
+### Fig. 8: PDF Intelligence Report (Optional)
+
+<!-- [SCREENSHOT: PDF REPORT — OPTIONAL, only if page space allows] -->
+<!-- Take a screenshot or PDF preview showing: -->
+<!--   - Drishti branded header on the PDF -->
+<!--   - Executive summary section (LLM-generated) -->
+<!--   - Session Q&A transcript section -->
+<!--   - Metadata (session ID, date, number of messages) -->
+<!-- Include only if you have room — skip if tight on pages -->
+
+*Fig. 8. PDF intelligence report generated from a chat session with LLM-generated executive summary and full Q&A transcript.*
+
 ---
+
+<!-- ============================================================ -->
+<!-- FIGURE SUMMARY (8 total — 3 diagrams + 5 screenshots):      -->
+<!--                                                              -->
+<!-- Fig. 1 — System architecture diagram         (Section III)   -->
+<!-- Fig. 2 — Event embedding pipeline diagram    (Section III-B) -->
+<!-- Fig. 3 — RAG + MCP query pipeline diagram    (Section III-C) -->
+<!-- Fig. 4 — SCREENSHOT: Live camera feed        (Section III-A) -->
+<!-- Fig. 5 — SCREENSHOT: Zone editor             (Section III-A) -->
+<!-- Fig. 6 — SCREENSHOT: Dashboard               (Section IV)    -->
+<!-- Fig. 7 — SCREENSHOT: Chat interface          (Section V-C)   -->
+<!-- Fig. 8 — SCREENSHOT: PDF report (OPTIONAL)   (Section V-D)   -->
+<!--                                                              -->
+<!-- PAGE LAYOUT GUIDE (IEEE A4 double-column):                   -->
+<!-- Page 1: Title, Authors, Abstract, Keywords, Intro start      -->
+<!-- Page 2: Rest of Intro, Related Work start                    -->
+<!-- Page 3: Rest of Related Work + Table I                       -->
+<!-- Page 4: System Architecture + Fig. 1 + Fig. 2                -->
+<!-- Page 5: RAG Pipeline + Fig. 3 + Table II + Fig. 4 + Fig. 5  -->
+<!-- Page 6: Implementation (Table III) + Fig. 6 + Eval start     -->
+<!-- Page 7: Eval (Tables IV-VII) + Fig. 7 + Fig. 8 + Discussion -->
+<!-- Page 8: Rest of Discussion + Conclusion + References         -->
+<!-- ============================================================ -->
 
 ## VI. Discussion
 
