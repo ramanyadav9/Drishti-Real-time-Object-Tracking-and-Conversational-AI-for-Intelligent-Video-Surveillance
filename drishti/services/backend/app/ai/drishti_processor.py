@@ -444,8 +444,8 @@ class DrishtiProcessor:
                         "person_count": person_count,
                         "total_unique_tracks": total_unique,
                         "zone_occupancy": zone_occupancy,
-                        "active_track_ids": list(detections.tracker_id),
-                        "frame_size": [w, h],
+                        "active_track_ids": [int(t) for t in detections.tracker_id],
+                        "frame_size": [int(w), int(h)],
                     },
                 )
 
