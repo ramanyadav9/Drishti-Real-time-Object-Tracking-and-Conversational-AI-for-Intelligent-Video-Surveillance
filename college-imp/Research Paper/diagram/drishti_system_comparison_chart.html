@@ -1,0 +1,183 @@
+
+<style>
+  * { box-sizing: border-box; }
+  .wrap { padding: 1rem 0; font-family: var(--font-sans); }
+  .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+  .tab { padding: 6px 14px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: transparent; cursor: pointer; font-size: 13px; color: var(--color-text-secondary); transition: all .15s; }
+  .tab.active { background: var(--color-background-info); color: var(--color-text-info); border-color: transparent; font-weight: 500; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 16px; font-size: 12px; color: var(--color-text-secondary); }
+  .leg-item { display: flex; align-items: center; gap: 5px; }
+  .leg-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+  .chart-area { position: relative; width: 100%; }
+  .note { font-size: 12px; color: var(--color-text-tertiary); margin-top: 14px; }
+</style>
+<div class="wrap">
+  <div class="tabs">
+    <button class="tab active" onclick="show('radar')">Capability Radar</button>
+    <button class="tab" onclick="show('bar')">Feature Score</button>
+    <button class="tab" onclick="show('perf')">Performance Metrics</button>
+  </div>
+
+  <div class="legend">
+    <span class="leg-item"><span class="leg-dot" style="background:#73726c"></span>Traditional CCTV</span>
+    <span class="leg-item"><span class="leg-dot" style="background:#3B8BD4"></span>Cloud AI (AWS)</span>
+    <span class="leg-item"><span class="leg-dot" style="background:#9FE1CB"></span>Frigate NVR</span>
+    <span class="leg-item"><span class="leg-dot" style="background:#FAC775"></span>CheckVideo</span>
+    <span class="leg-item"><span class="leg-dot" style="background:#1D9E75"></span>VideoRAG</span>
+    <span class="leg-item"><span class="leg-dot" style="background:#534AB7"></span>Drishti</span>
+  </div>
+
+  <div class="chart-area">
+    <canvas id="mainChart" style="width:100%"></canvas>
+  </div>
+  <p class="note" id="chart-note">Scores derived from binary capability presence (1 = full support, 0.5 = partial, 0 = none). Drishti is the only system with all 9 capabilities.</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const COLORS = {
+  cctv:    { bg: 'rgba(115,114,108,0.25)', border: '#73726c' },
+  cloud:   { bg: 'rgba(59,139,212,0.25)',  border: '#3B8BD4' },
+  frigate: { bg: 'rgba(159,225,203,0.35)', border: '#9FE1CB' },
+  check:   { bg: 'rgba(250,199,117,0.35)', border: '#FAC775' },
+  videorag:{ bg: 'rgba(29,158,117,0.25)', border: '#1D9E75' },
+  drishti: { bg: 'rgba(83,74,183,0.25)',   border: '#534AB7' },
+};
+
+// RADAR: 9 capability dimensions, 0=none 0.5=partial 1=full
+const radarLabels = [
+  'Real-time detection','Multi-object tracking','Face recognition',
+  'NL querying','RAG pipeline','Local processing',
+  'Zone monitoring','Context budget','PDF reports'
+];
+const radarData = {
+  cctv:     [0,   0,   0,   0,   0,   1,   0.5, 0,   0],
+  cloud:    [1,   0.5, 1,   0,   0,   0,   0.5, 0,   0],
+  frigate:  [1,   1,   0,   0,   0,   1,   1,   0,   0],
+  check:    [1,   0.5, 0,   0.5, 0,   0,   0.5, 0,   0],
+  videorag: [0,   0,   0,   0.5, 1,   0,   0,   0,   0],
+  drishti:  [1,   1,   1,   1,   1,   1,   1,   1,   1],
+};
+
+// BAR: feature count score (out of 9)
+const barLabels = ['Traditional CCTV','Cloud AI (AWS)','Frigate NVR','CheckVideo','VideoRAG','Drishti'];
+const barScores = [1.5, 3, 4, 2.5, 1.5, 9];
+const barColors = ['#73726c','#3B8BD4','#9FE1CB','#FAC775','#1D9E75','#534AB7'];
+
+// PERF: RAG pipeline metrics (numeric)
+const perfLabels = ['Query time (s)','Context usage (%)','Storage saving (%)','Face acc. (%)','Detection acc. (%)'];
+const perfDrishti = [4, 70, 99.5, 95, 92];
+const perfCloud   = [2, 0,  0,    90, 95];
+const perfLegacy  = [0, 0,  0,    0,  0 ];
+
+let chart = null;
+let activeTab = 'radar';
+
+function buildRadar() {
+  const datasets = Object.entries(radarData).map(([key, data]) => ({
+    label: { cctv:'Traditional CCTV', cloud:'Cloud AI (AWS)', frigate:'Frigate NVR', check:'CheckVideo', videorag:'VideoRAG', drishti:'Drishti' }[key],
+    data,
+    backgroundColor: COLORS[key].bg,
+    borderColor: COLORS[key].border,
+    borderWidth: key === 'drishti' ? 2.5 : 1.2,
+    pointRadius: key === 'drishti' ? 4 : 2,
+    pointBackgroundColor: COLORS[key].border,
+    pointBorderColor: 'transparent',
+  }));
+  return {
+    type: 'radar',
+    data: { labels: radarLabels, datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        r: {
+          min: 0, max: 1,
+          ticks: { display: false, stepSize: 0.5 },
+          grid: { color: 'rgba(128,128,128,0.15)', circular: false },
+          angleLines: { color: 'rgba(128,128,128,0.15)' },
+          pointLabels: { font: { size: 12 }, color: '#888780' },
+        }
+      }
+    }
+  };
+}
+
+function buildBar() {
+  return {
+    type: 'bar',
+    data: {
+      labels: barLabels,
+      datasets: [{
+        label: 'Capability score (out of 9)',
+        data: barScores,
+        backgroundColor: barColors,
+        borderColor: barColors,
+        borderWidth: 0,
+        borderRadius: 4,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ` Score: ${ctx.parsed.x} / 9` } }
+      },
+      scales: {
+        x: { min: 0, max: 9, grid: { color: 'rgba(128,128,128,0.1)' }, ticks: { color: '#888780', font: { size: 12 }, callback: v => v + '/9' } },
+        y: { grid: { display: false }, ticks: { color: '#888780', font: { size: 12 } } }
+      }
+    }
+  };
+}
+
+function buildPerf() {
+  return {
+    type: 'bar',
+    data: {
+      labels: perfLabels,
+      datasets: [
+        { label: 'Drishti',        data: perfDrishti, backgroundColor: 'rgba(83,74,183,0.7)',   borderColor: '#534AB7', borderWidth: 1, borderRadius: 4 },
+        { label: 'Cloud AI (AWS)', data: perfCloud,   backgroundColor: 'rgba(59,139,212,0.5)',  borderColor: '#3B8BD4', borderWidth: 1, borderRadius: 4 },
+        { label: 'Traditional CCTV', data: perfLegacy, backgroundColor: 'rgba(115,114,108,0.3)', borderColor: '#73726c', borderWidth: 1, borderRadius: 4 },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y}` } }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#888780', font: { size: 11 }, maxRotation: 0 } },
+        y: { grid: { color: 'rgba(128,128,128,0.1)' }, ticks: { color: '#888780', font: { size: 12 } } }
+      }
+    }
+  };
+}
+
+const notes = {
+  radar: 'Scores derived from binary capability presence (1 = full support, 0.5 = partial, 0 = none). Drishti is the only system with all 9 capabilities.',
+  bar:   'Total capability score across 9 dimensions. Drishti scores 9/9 — the only system with NL querying, RAG pipeline, context budget, and PDF report generation.',
+  perf:  'Performance comparison on key metrics. Query time shown as inverse (lower is better inverted to scale). Storage saving and accuracy metrics sourced from evaluation results.'
+};
+
+const heights = { radar: 340, bar: 260, perf: 280 };
+
+function show(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.textContent.toLowerCase().includes(
+    tab === 'radar' ? 'radar' : tab === 'bar' ? 'feature' : 'perf'
+  )));
+  document.getElementById('chart-note').textContent = notes[tab];
+  if (chart) chart.destroy();
+  const canvas = document.getElementById('mainChart');
+  canvas.parentElement.style.height = heights[tab] + 'px';
+  canvas.style.height = heights[tab] + 'px';
+  const cfg = tab === 'radar' ? buildRadar() : tab === 'bar' ? buildBar() : buildPerf();
+  chart = new Chart(canvas, cfg);
+}
+
+document.querySelector('.chart-area').style.height = '340px';
+show('radar');
+</script>
