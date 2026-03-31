@@ -55,15 +55,13 @@ On the anomaly detection side, Duong et al. [5] show that deep learning methods 
 
 ### B. Face Recognition and Privacy
 
-ArcFace [12] pushed face recognition past 99% on LFW by using additive angular margin loss. InsightFace builds on this and is what we ended up using in Drishti. On the privacy side, Wang et al. [9] lay out a concerning picture: face recognition systems leak biometric data at the camera level, during transmission, inside the model, and from the database. Their recommendation is edge processing — keep the data on the local device.
+ArcFace [12] crossed 99% accuracy on LFW by modifying the training loss to add an angular margin penalty, which forces the model to separate faces more cleanly in embedding space. Drishti uses InsightFace, which builds on ArcFace and handles the deployment side better. Privacy is a real concern here. Wang et al. [9] traced biometric data exposure across the camera, the transmission layer, the model itself, and the database. Any of those can be a leak point. Sharma and Gupta [3] put numbers to the edge-vs-cloud tradeoff: on-device inference ran 78% faster and kept the data local. That matters legally too. GDPR and India's DPDP Act of 2023 both restrict sending biometric data off-device, which makes local processing a compliance question, not just a performance one.
 
-Sharma and Gupta [3] back this up with numbers: edge computing cuts latency by 78% compared to cloud processing and removes the data-exposure risk entirely. With GDPR in the EU and India's Digital Personal Data Protection Act (2023), this is becoming a compliance requirement, not just a nice-to-have.
-
-The problem with current face recognition systems, from our perspective, is that the results sit behind specialized dashboards. You cannot ask "who entered the server room after 6 PM?" — you have to open the event viewer, filter by zone, filter by time, and scroll through entries manually.
+The bigger issue is usability. Face recognition results currently sit behind dashboards that take training to navigate. An operator who wants to know "who entered the server room after 6 PM?" has to open the event viewer, set the zone filter, set the time filter, and scroll through rows. Nobody does that under pressure.
 
 ### C. Retrieval-Augmented Generation
 
-RAG was introduced by Lewis et al. [16] as a way to reduce LLM hallucination by retrieving relevant documents before generating a response. It works well — Huang et al. [6] survey dozens of RAG implementations and find consistent improvements on knowledge-intensive tasks. But almost all of them work on text: PDFs, wikis, documentation.
+Lewis et al. [16] showed that grounding LLM outputs in retrieved documents cuts down on fabricated answers. The model generates based on what it actually found, not just what it expects statistically. Huang et al. [6] surveyed dozens of RAG systems and confirmed this holds across knowledge-intensive tasks. The catch is that nearly every implementation works on static text: PDFs, documentation, wikis. Nobody has applied it to a live event stream.
 
 VideoRAG [14] is the closest work to ours. It lets users ask natural language questions about video recordings up to 4 hours long and gets 94% query accuracy. The limitation is that it only works on pre-recorded, archived footage. You hand it a video file and it indexes the whole thing. It cannot handle a live feed where new events appear every few seconds.
 
@@ -504,21 +502,23 @@ The system also generates PDF intelligence reports from chat sessions. Fig. 8 sh
 
 ### A. Why the Context Budget Matters
 
-We learned early on that giving the LLM access to the full event database produces bad answers. When we removed the budget caps and let all 21,000+ events flow into the prompt, the LLM started mixing unrelated events together — mentioning loitering alerts from Camera 1 while answering a question about Camera 2. The 4000-character cap (1500 per tool, 10 rows per tool) forces the system to send only what is relevant. In practice, most queries use about 2800 of the 4000 characters, which seems to be a good balance.
+Flooding the LLM with the full event database was the first thing we tried. It did not work. With 21,000+ events in the prompt, the model started pulling whatever looked vaguely relevant. Loitering alerts from Camera 1 turned up in answers about Camera 2, timestamps from unrelated shifts got mixed into summaries for a specific person. The 4000-character cap came out of that failure. We landed on 1500 characters per tool, 10 rows per tool, and most real queries end up using about 2800 characters, which in practice feels like the right amount of context without overwhelming the model.
 
-The MCP-plus-vector hybrid also turned out to be important. MCP tools alone are great for factual questions ("how many zone entries today?") because they run exact SQL. But they miss things a user might care about that are not directly in the query — for instance, a vector search for "server room breach" might also surface a loitering alert from the same area ten minutes earlier. Neither retrieval method works as well on its own as the two combined.
+The SQL-plus-vector combination took longer to justify. Pure SQL is exact. It returns what you queried and nothing else. That is fine until a user asks about something that does not map cleanly to a database column. A vector search for "server room breach" might also pull up a loitering alert from the same corridor eight minutes earlier, which is exactly the kind of context a security operator needs. We kept both because dropping either one made the answers noticeably worse.
 
 ### B. The Two-Tier Threshold Problem
 
-We ran into a real problem during testing: the face recognition system kept enrolling the same person multiple times from different camera angles. A person registered as "Raman" at a 0-degree angle would get a new auto-enrollment as "F0023" when seen from the side. The fix was to use different similarity thresholds depending on whether the face is already registered (0.35, lenient) or auto-detected (0.50, strict), plus a hard block at 0.30 similarity to any registered face. After adding this, duplicate enrollments stopped completely.
+This one frustrated us for a while. The face recognition system kept creating duplicate entries. Someone registered as "Raman" at a front-facing angle would show up as a brand new person "F0023" when the camera caught them from the side. We tried tightening the similarity threshold globally, but that caused a different problem: the system stopped matching people it should have recognized.
 
-We have not seen this specific problem discussed in the face recognition literature, probably because most papers evaluate on benchmark datasets where enrollment is manual and controlled.
+What ended up working was splitting the threshold. Registered faces (where we have ground truth) get matched at 0.35, which is loose enough to handle angle changes. Auto-detected faces use 0.50, tight enough to avoid merging two different people. We also added a hard block: if a new face is even 0.30 similar to someone already registered, the system will not auto-enroll it. After all three rules were in place, duplicates stopped.
+
+Most face recognition papers skip this problem entirely. They test on LFW or similar benchmarks where every face is enrolled manually with clean, labeled data. In a real deployment where the system enrolls faces on its own, duplicate prevention is one of the first things that breaks.
 
 ### C. Privacy by Architecture
 
-Everything computationally heavy runs on the local machine: detection, tracking, face recognition, pose estimation, and embedding generation. Video frames stay in memory and are never sent anywhere. The only thing that leaves the device is the user's text query, which goes to the Ollama Cloud API for LLM inference. No video data, no face embeddings, no biometric information goes to the cloud.
+Detection, tracking, face recognition, pose estimation, embedding generation: all of it runs on the local machine. Video frames exist only in RAM and never leave the device. The one exception is the user's text query, which gets sent to Ollama Cloud for LLM inference. But that query contains no video, no face embeddings, no biometric data. Just a sentence like "where was Raman last seen?"
 
-This is not a perfect privacy story — the LLM query might contain a person's name, for example — but it is much better than cloud-based surveillance platforms that stream raw video to external servers. The architecture is broadly compatible with GDPR [9] and India's DPDP Act 2023, though we have not done a formal legal compliance audit.
+We should be honest about the limits of this. The text query could include a person's name, which is technically personal data. And we have not gone through a formal GDPR or DPDP Act compliance audit. But compared to platforms like AWS Rekognition that require streaming raw video to cloud servers, keeping everything local is a meaningfully better starting point [9].
 
 ### D. What Does Not Work Well Yet
 
@@ -540,9 +540,9 @@ The system has real limitations that we want to be upfront about:
 
 We set out to answer a simple question: can a security operator talk to a surveillance system the way they would talk to a colleague? Based on our experience building and testing Drishti, the answer is yes — with some caveats.
 
-The part that worked best was the hybrid retrieval approach. MCP tools give the LLM precise, structured data (exact counts, timestamps, names), and vector search fills in the semantic gaps. The context budget of 4000 characters turned out to be more important than we expected — without it, the LLM gets confused by too much data and gives worse answers, not better ones.
+If we had to pick one thing that made the biggest difference, it would be the hybrid retrieval. SQL tools return exact numbers and timestamps. Vector search catches related events that the SQL query would miss. Separately, each one is incomplete. Together, the answers got noticeably better. The 4000-character context budget surprised us. We expected more data would mean better answers, but the opposite was true. Limiting what the LLM sees forced the system to be selective, and that made the responses sharper.
 
-On 21,000+ real events, the system answers queries in 3-5 seconds and handles follow-up questions correctly most of the time. Storing structured events instead of raw video cuts storage by 99.5%, and the data is actually more useful in this form because you can search it.
+We tested on 21,000+ events from real camera sessions. Queries come back in 3-5 seconds, follow-up questions work most of the time, and the storage numbers are hard to argue with: structured events take up 99.5% less space than raw video. The structured form is also more useful in practice because you can actually search through it, which is something you cannot do with hours of footage sitting on a hard drive.
 
 The system is not production-ready. The limitations we listed in Section VI are real, and some of them (like the keyword-based intent classifier and in-memory session storage) would need to be fixed before anyone deploys this in an actual security operation.
 
