@@ -91,9 +91,13 @@ netra-ai-testing/
 
 college-imp/Research Paper/backup/
 
-
+college-imp/video/
 
 
 *.txt
 
 2026-03-10-165826-Dristi-project.txt
+# Private docs (moved out of repo)
+college-imp/
+docs/
+drishti.tar
